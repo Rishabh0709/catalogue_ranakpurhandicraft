@@ -10,7 +10,7 @@ Source for https://catalogue.ranakpurhandicraft.com, a browse-and-enquire catalo
 | `catalog.js` | Product grid, search, product view, menu and enquiry form |
 | `categories.js` | Category list, and the rules for which products go in each |
 | `custom-products.js` | Products that are not on the main store |
-| `products.php` | Not in this repository yet. Runs on the hosting and supplies the live product list from the main store |
+| `products.php` | Runs on the hosting and supplies the live product list from the main store |
 
 After changing a CSS or JS file, raise its `?v=` number in `index.html` so visitors get the new version.
 

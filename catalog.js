@@ -152,6 +152,7 @@ const summaryText = (html = '', name = '') => {
   return paragraphs.find((text) => text !== name && !/^(why you|where to use|perfect for gifting|adds meaning)/i.test(text)) || '';
 };
 const categoryFor = (product) => {
+  if (product.fromFolder) return /wood/i.test(product.material) ? 'Wood' : /metal/i.test(product.material) ? 'Metal' : 'Decor';
   const text = `${product.name} ${(product.categories || []).map((item) => item.name).join(' ')} ${product.category || ''}`.toLowerCase();
   if (/pooja|krishna|ganesha|ganesh|deity|sinhasan|jhula|temple|spiritual|diya|t-light|religious/.test(text)) return 'Devotional';
   if (/coaster|storage|box|organizer|pen stand|key holder|tissue|utility|tray/.test(text)) return 'Utility';
@@ -165,7 +166,12 @@ const inCategory = (product, category) => {
   if ((category.remove || []).includes(slug)) return false;
   if ((category.add || []).includes(slug)) return true;
   // Products added in custom-products.js can name their categories directly.
-  if ((product.catalogueCategories || []).includes(category.slug)) return true;
+  // A category can be written as its menu name or its slug. Accents and "&"/"and" do not matter.
+  const plain = (value) => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+  if ((product.catalogueCategories || []).some((value) => [plain(category.slug), plain(category.name)].includes(plain(value)))) return true;
+  // Folder products join Wooden / Metal from the material written in product.json.
+  if (product.fromFolder && category.slug === 'wooden-products' && /wood/i.test(product.material)) return true;
+  if (product.fromFolder && category.slug === 'metal-products' && /metal/i.test(product.material)) return true;
   const storeNames = (product.categories || []).map((item) => cleanText(item.name));
   if ((category.storeCategories || []).some((name) => storeNames.includes(name))) return true;
   const name = cleanText(product.name).toLowerCase();
@@ -186,6 +192,8 @@ const galleryImages = (product) => {
 const materialOf = (product) => product.material || (/wood/i.test(product.name || '') && /metal/i.test(product.name || '') ? 'Wood & metal' : /metal/i.test(product.name || '') ? 'Metal' : /wood/i.test(product.name || '') ? 'Wood' : 'Ask us');
 const finishOf = (product) => product.finish || product.attributes?.filter((attribute) => /finish|colour|color/i.test(attribute.name)).map((attribute) => attribute.terms?.map((term) => term.name).join(', ')).filter(Boolean).join(', ') || 'Ask us';
 
+const enquiryLink = (name) => `https://wa.me/919166871978?text=${encodeURIComponent(`Hi, please share details for ${name}`)}`;
+
 function render() {
   const query = searchInput.value.trim().toLowerCase();
   const visible = allProducts.filter((product) => {
@@ -197,7 +205,8 @@ function render() {
   grid.innerHTML = visible.map((product, index) => {
     const image = photoUrl(product);
     const title = escapeHtml(product.name);
-    const source = escapeHtml(product.source || product.permalink || `${OFFICIAL}/shop-2/`);
+    const ownOnly = product.fromFolder && !product.source; // no page on the main shop
+    const source = escapeHtml(ownOnly ? enquiryLink(product.name) : product.source || product.permalink || `${OFFICIAL}/shop-2/`);
     return `<article class="product-card" style="--card-index:${index}">
       <button class="product-image-button" type="button" data-open="${escapeHtml(product.id)}" aria-label="View details for ${title}">
         ${image ? `<img src="${escapeHtml(image)}" alt="${title}" loading="lazy" onerror="this.closest('.product-card').classList.add('image-missing');this.remove()">` : '<span class="image-placeholder">✳</span>'}
@@ -206,7 +215,7 @@ function render() {
       <div class="product-meta"><span>${escapeHtml(categoryFor(product))}</span><span class="product-dot">✳</span></div>
       <h3><button class="product-title" type="button" data-open="${escapeHtml(product.id)}">${title}</button></h3>
       <p class="product-material">${escapeHtml(materialOf(product))}</p>
-      <div class="product-card-bottom"><span>${escapeHtml(product.dimensions || 'Dimensions on request')}</span><a href="${source}" target="_blank" rel="noreferrer" aria-label="View ${title} on official shop">↗</a></div>
+      <div class="product-card-bottom"><span>${escapeHtml(product.dimensions || 'Dimensions on request')}</span><a href="${source}" target="_blank" rel="noreferrer" aria-label="${ownOnly ? `Ask about ${title} on WhatsApp` : `View ${title} on official shop`}">↗</a></div>
     </article>`;
   }).join('');
   document.querySelector('#total-count').textContent = activeCategory ? allProducts.filter((product) => inCategory(product, activeCategory)).length : allProducts.length;
@@ -227,7 +236,7 @@ function openProduct(id) {
   const category = categoryFor(product);
   const images = galleryImages(product);
   const image = images[0]?.src || '';
-  const description = product.description ? cleanText(product.description) : 'See the official product page for the current description and availability.';
+  const description = product.description ? cleanText(product.description) : product.fromFolder ? 'Ask us for details and availability.' : 'See the official product page for the current description and availability.';
   const features = product.features || product.short_description ? (product.features || [cleanText(product.short_description)]) : [];
   const uses = product.uses || [];
   const material = materialOf(product);
@@ -245,7 +254,7 @@ function openProduct(id) {
     ${options ? `<p class="product-options"><strong>Options:</strong> ${escapeHtml(options)}</p>` : ''}
     <div class="detail-columns"><section><h3>Product features</h3>${list(features)}</section><section><h3>Where it belongs</h3>${list(uses)}</section></div>
     <p class="detail-note">Handmade pieces may have small variations in colour and finish. For exact measurements, current options and availability, confirm with the seller.</p>
-    <div class="dialog-actions"><a class="button button-dark" href="${escapeHtml(permalink)}" target="_blank" rel="noreferrer">See official product <span>↗</span></a><a class="text-link" href="https://wa.me/919166871978?text=${encodeURIComponent(`Hi, please share details for ${name}`)}" target="_blank" rel="noreferrer">Ask on WhatsApp ↗</a></div></div>`;
+    <div class="dialog-actions">${product.fromFolder && !product.source ? `<a class="button button-dark" href="${escapeHtml(enquiryLink(name))}" target="_blank" rel="noreferrer">Ask on WhatsApp <span>↗</span></a>` : `<a class="button button-dark" href="${escapeHtml(permalink)}" target="_blank" rel="noreferrer">See official product <span>↗</span></a><a class="text-link" href="${escapeHtml(enquiryLink(name))}" target="_blank" rel="noreferrer">Ask on WhatsApp ↗</a>`}</div></div>`;
   dialog.showModal();
 }
 
@@ -502,6 +511,31 @@ bulkForm.addEventListener('submit', (event) => {
 
 addBulkProductLine();
 
+// Products kept in the products/ folder come first. One whose "link" points to a
+// shop product replaces that shop entry, so it is never listed twice.
+let shopProducts = allProducts;
+let folderProducts = [];
+function showProducts() {
+  const replaced = new Set(folderProducts.filter((product) => product.source).map(slugOf));
+  allProducts = [...folderProducts, ...shopProducts.filter((product) => !replaced.has(slugOf(product)))];
+  renderMenu();
+  renderTiles();
+  render();
+  refreshBulkProductOptions();
+}
+
+async function loadFolderProducts() {
+  try {
+    const response = await fetch('./folder-products.php', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    const items = response.ok ? await response.json() : [];
+    if (!Array.isArray(items) || !items.length) return;
+    folderProducts = items;
+    showProducts();
+  } catch (error) {
+    console.info('No folder products could be loaded.', error);
+  }
+}
+
 // Local-file preview uses the public store endpoint. On the hosted subdomain,
 // products.php serves a same-origin, price-free cached catalogue response.
 async function loadLiveCatalogue() {
@@ -553,14 +587,12 @@ async function loadLiveCatalogue() {
       const sourceSlug = product.source?.match(/\/product\/([^/]+)/)?.[1];
       return !sourceSlug || !liveSlugs.has(sourceSlug);
     });
-    allProducts = [...live, ...localOnly];
+    shopProducts = [...live, ...localOnly];
     status.textContent = 'Connected to the live product catalogue.';
-    renderMenu();
-    renderTiles();
-    render();
-    refreshBulkProductOptions();
+    showProducts();
   } catch (error) {
     console.info('Showing curated catalogue because the live shop API could not be reached.', error);
   }
 }
 loadLiveCatalogue();
+loadFolderProducts();

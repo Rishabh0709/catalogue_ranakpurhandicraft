@@ -1,0 +1,13 @@
+{
+  "name": "Product name",
+  "description": "Two or three lines about the piece.",
+  "material": "Wood",
+  "dimensions": "10 x 7 x 10 in",
+  "finish": "Hand painted, red and gold",
+  "categories": ["Home Décor", "Festive Décor", "Corporate Gifts"],
+  "features": ["First feature", "Second feature"],
+  "uses": ["Living room", "Gifting"],
+  "sku": "",
+  "link": "",
+  "hidden": false
+}

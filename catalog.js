@@ -115,6 +115,12 @@ const dialog = document.querySelector('#product-dialog');
 let allProducts = [...products, ...customProducts];
 let activeFilter = 'All';
 
+// Categories come from categories.js. The chosen one is kept in the web address
+// (?category=wall-statements), so every category has a link that can be shared.
+const categories = Array.isArray(window.CATALOGUE_CATEGORIES) ? window.CATALOGUE_CATEGORIES : [];
+const categoryFromUrl = () => categories.find((item) => item.slug === new URLSearchParams(window.location.search).get('category')) || null;
+let activeCategory = categoryFromUrl();
+
 const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const cleanText = (html = '') => {
   const node = document.createElement('div');
@@ -153,6 +159,22 @@ const categoryFor = (product) => {
   if (/wood/.test(text)) return 'Wood';
   return product.category || 'Decor';
 };
+const slugOf = (product) => (product.source || product.permalink || '').match(/\/product\/([^/]+)/)?.[1] || String(product.id);
+const inCategory = (product, category) => {
+  const slug = slugOf(product);
+  if ((category.remove || []).includes(slug)) return false;
+  if ((category.add || []).includes(slug)) return true;
+  // Products added in custom-products.js can name their categories directly.
+  if ((product.catalogueCategories || []).includes(category.slug)) return true;
+  const storeNames = (product.categories || []).map((item) => cleanText(item.name));
+  if ((category.storeCategories || []).some((name) => storeNames.includes(name))) return true;
+  const name = cleanText(product.name).toLowerCase();
+  return (category.nameWords || []).some((word) => name.includes(word));
+};
+const isMaterial = (product, material) => {
+  const category = categories.find((item) => item.slug === (material === 'Wood' ? 'wooden-products' : 'metal-products'));
+  return category ? inCategory(product, category) : new RegExp(material, 'i').test(`${product.material || ''} ${product.name}`);
+};
 const photoUrl = (product) => {
   return galleryImages(product)[0]?.src || '';
 };
@@ -168,7 +190,7 @@ function render() {
   const query = searchInput.value.trim().toLowerCase();
   const visible = allProducts.filter((product) => {
     const category = categoryFor(product);
-    const matchesCategory = activeFilter === 'All' || category === activeFilter || (activeFilter === 'Wood' && (/wood/i.test(product.material || '') || /wood/i.test(product.name))) || (activeFilter === 'Metal' && (/metal/i.test(product.material || '') || /metal/i.test(product.name)));
+    const matchesCategory = (!activeCategory || inCategory(product, activeCategory)) && (activeFilter === 'All' || isMaterial(product, activeFilter));
     const searchable = `${product.name} ${product.description || ''} ${category} ${(product.tags || []).join(' ')} ${product.material || ''}`.toLowerCase();
     return matchesCategory && searchable.includes(query);
   });
@@ -187,7 +209,7 @@ function render() {
       <div class="product-card-bottom"><span>${escapeHtml(product.dimensions || 'Dimensions on request')}</span><a href="${source}" target="_blank" rel="noreferrer" aria-label="View ${title} on official shop">↗</a></div>
     </article>`;
   }).join('');
-  document.querySelector('#total-count').textContent = allProducts.length;
+  document.querySelector('#total-count').textContent = activeCategory ? allProducts.filter((product) => inCategory(product, activeCategory)).length : allProducts.length;
   status.textContent = `${visible.length} ${visible.length === 1 ? 'piece' : 'pieces'} shown${allProducts.length > products.length ? ' · live catalogue connected' : ' · curated catalogue preview'}.`;
   emptyState.hidden = visible.length > 0;
   grid.hidden = visible.length === 0;
@@ -223,7 +245,7 @@ function openProduct(id) {
     ${options ? `<p class="product-options"><strong>Options:</strong> ${escapeHtml(options)}</p>` : ''}
     <div class="detail-columns"><section><h3>Product features</h3>${list(features)}</section><section><h3>Where it belongs</h3>${list(uses)}</section></div>
     <p class="detail-note">Handmade pieces may have small variations in colour and finish. For exact measurements, current options and availability, confirm with the seller.</p>
-    <div class="dialog-actions"><a class="button button-dark" href="${escapeHtml(permalink)}" target="_blank" rel="noreferrer">See official product <span>↗</span></a><a class="text-link" href="https://wa.me/9166871978?text=${encodeURIComponent(`Hi, please share details for ${name}`)}" target="_blank" rel="noreferrer">Ask on WhatsApp ↗</a></div></div>`;
+    <div class="dialog-actions"><a class="button button-dark" href="${escapeHtml(permalink)}" target="_blank" rel="noreferrer">See official product <span>↗</span></a><a class="text-link" href="https://wa.me/919166871978?text=${encodeURIComponent(`Hi, please share details for ${name}`)}" target="_blank" rel="noreferrer">Ask on WhatsApp ↗</a></div></div>`;
   dialog.showModal();
 }
 
@@ -238,7 +260,8 @@ document.querySelector('#reset-filters').addEventListener('click', () => {
   activeFilter = 'All'; searchInput.value = '';
   document.querySelector('.filter-chip.is-active')?.classList.remove('is-active');
   document.querySelector('[data-filter="All"]').classList.add('is-active');
-  render();
+  if (activeCategory) openCategory(null);
+  else render();
 });
 grid.addEventListener('click', (event) => {
   const target = event.target.closest('[data-open]');
@@ -260,7 +283,116 @@ document.querySelector('#dialog-content').addEventListener('click', (event) => {
 document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 document.querySelector('#year').textContent = new Date().getFullYear();
-render();
+
+// Menu bar, category tiles and category pages
+const menuBar = document.querySelector('#menu-bar');
+const menuInner = document.querySelector('#menu-inner');
+const menuToggle = document.querySelector('#menu-toggle');
+const pageTitle = document.title;
+const defaultHeading = ['#catalog-eyebrow', '#catalog-title', '#catalog-intro'].map((selector) => [selector, document.querySelector(selector).innerHTML]);
+const categoryHref = (category) => (category ? `?category=${category.slug}` : './#catalog');
+
+function renderMenu() {
+  const link = (category) => {
+    const count = category ? allProducts.filter((product) => inCategory(product, category)).length : allProducts.length;
+    const current = activeCategory && category && activeCategory.slug === category.slug;
+    return `<a href="${categoryHref(category)}" data-category="${category ? escapeHtml(category.slug) : ''}"${current ? ' aria-current="page"' : ''}>${escapeHtml(category ? category.name : 'All Products')}<span class="menu-count">${count}</span></a>`;
+  };
+  const more = categories.filter((category) => !category.inBar);
+  const moreIsCurrent = Boolean(activeCategory) && !activeCategory.inBar;
+  menuInner.innerHTML = link(null) + categories.filter((category) => category.inBar).map(link).join('')
+    + (more.length ? `<div class="menu-more${moreIsCurrent ? ' has-current' : ''}"><button type="button" aria-expanded="false" aria-controls="menu-panel">More</button><div class="menu-panel" id="menu-panel" hidden>${more.map(link).join('')}</div></div>` : '')
+    + '<div class="menu-site-links"><a href="#wholesale">Wholesale enquiries</a><a href="#story">Our craft</a></div>';
+  document.querySelector('#menu-current').textContent = activeCategory ? activeCategory.name : '';
+}
+
+function renderTiles() {
+  const used = new Set();
+  document.querySelector('#category-tiles').innerHTML = categories.map((category) => {
+    const items = allProducts.filter((product) => inCategory(product, category));
+    if (!items.length) return '';
+    // Prefer a photo that no earlier tile has used.
+    const pick = items.find((product) => photoUrl(product) && !used.has(photoUrl(product))) || items[0];
+    const image = photoUrl(pick);
+    used.add(image);
+    return `<a class="category-tile" href="${categoryHref(category)}" data-category="${escapeHtml(category.slug)}"><span class="category-tile-image">${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy">` : ''}</span><strong>${escapeHtml(category.name)}</strong><small>${items.length} ${items.length === 1 ? 'product' : 'products'}</small></a>`;
+  }).join('');
+}
+
+function closeMenus() {
+  menuBar.classList.remove('is-open');
+  menuToggle.setAttribute('aria-expanded', 'false');
+  const panel = document.querySelector('#menu-panel');
+  if (panel) panel.hidden = true;
+  menuInner.querySelector('.menu-more button')?.setAttribute('aria-expanded', 'false');
+}
+
+function showCategory() {
+  document.body.classList.toggle('category-view', Boolean(activeCategory));
+  defaultHeading.forEach(([selector, html]) => { document.querySelector(selector).innerHTML = html; });
+  if (activeCategory) {
+    document.querySelector('#catalog-eyebrow').textContent = 'Product category';
+    document.querySelector('#catalog-title').textContent = activeCategory.name;
+    document.querySelector('#catalog-intro').textContent = activeCategory.intro || '';
+  }
+  document.title = activeCategory ? `${activeCategory.name} — Ranakpur Handicraft` : pageTitle;
+  document.querySelector('#category-crumb').hidden = !activeCategory;
+  // The Wood / Metal buttons add nothing inside the Wooden and Metal categories.
+  document.querySelector('.filters').hidden = /^(wooden|metal)-products$/.test(activeCategory?.slug || '');
+  searchInput.placeholder = activeCategory ? 'Search this category...' : 'Find a piece...';
+  renderMenu();
+  render();
+}
+
+function openCategory(category) {
+  activeCategory = category;
+  activeFilter = 'All';
+  searchInput.value = '';
+  document.querySelector('.filter-chip.is-active')?.classList.remove('is-active');
+  document.querySelector('[data-filter="All"]').classList.add('is-active');
+  window.history.pushState(null, '', category ? categoryHref(category) : `${window.location.pathname}#catalog`);
+  showCategory();
+  closeMenus();
+  if (category) window.scrollTo({ top: 0, behavior: 'instant' });
+  else document.querySelector('#catalog').scrollIntoView({ behavior: 'instant' });
+}
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[data-category]');
+  if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+    event.preventDefault();
+    openCategory(categories.find((item) => item.slug === link.dataset.category) || null);
+    return;
+  }
+  const moreButton = event.target.closest('.menu-more > button');
+  if (moreButton) {
+    const panel = document.querySelector('#menu-panel');
+    panel.hidden = !panel.hidden;
+    moreButton.setAttribute('aria-expanded', String(!panel.hidden));
+    return;
+  }
+  if (event.target.closest('#menu-toggle')) {
+    const open = menuBar.classList.toggle('is-open');
+    menuToggle.setAttribute('aria-expanded', String(open));
+    return;
+  }
+  if (!event.target.closest('#menu-bar') || event.target.closest('.menu-site-links a')) closeMenus();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  const focusTarget = menuBar.classList.contains('is-open') ? menuToggle : (document.querySelector('#menu-panel')?.hidden === false ? menuInner.querySelector('.menu-more button') : null);
+  closeMenus();
+  focusTarget?.focus();
+});
+window.addEventListener('popstate', () => {
+  const next = categoryFromUrl();
+  if (next?.slug === activeCategory?.slug) return;
+  activeCategory = next;
+  showCategory();
+  closeMenus();
+});
+showCategory();
+renderTiles();
 
 const bulkLines = document.querySelector('#bulk-product-lines');
 const bulkForm = document.querySelector('#bulk-enquiry-form');
@@ -364,7 +496,7 @@ bulkForm.addEventListener('submit', (event) => {
     'Requested items:', ...rows,
     'Please confirm MOQ, wholesale pricing, specifications and the achievable production/dispatch schedule for this mix.'
   ].join('\n');
-  window.open(`https://wa.me/9166871978?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+  window.open(`https://wa.me/919166871978?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
   bulkStatus.textContent = 'WhatsApp opened with your itemised enquiry. Review it there and press Send.';
 });
 
@@ -423,6 +555,8 @@ async function loadLiveCatalogue() {
     });
     allProducts = [...live, ...localOnly];
     status.textContent = 'Connected to the live product catalogue.';
+    renderMenu();
+    renderTiles();
     render();
     refreshBulkProductOptions();
   } catch (error) {

@@ -10,8 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=2">
-  <script src="custom-products.js" defer></script>
-  <script src="catalog.js?v=6" defer></script>
+  <link rel="stylesheet" href="menu.css?v=1">
+  <script src="custom-products.js?v=2" defer></script>
+  <script src="categories.js?v=1" defer></script>
+  <script src="catalog.js?v=7" defer></script>
 </head>
 <body>
   <div class="announcement">Handcrafted in India · Thoughtful details, made to be kept <span>✳</span></div>
@@ -23,8 +25,12 @@
     <nav class="main-nav" aria-label="Main navigation">
       <a href="#catalog">Explore collection</a><a href="#story">Our craft</a><a href="#wholesale">Wholesale enquiries</a>
     </nav>
-    <a class="header-cta" href="https://wa.me/9166871978?text=Hi%2C%20I%27d%20like%20to%20explore%20Ranakpur%20Handicraft%20products" target="_blank" rel="noreferrer">Talk to us <span>↗</span></a>
+    <a class="header-cta" href="https://wa.me/919166871978?text=Hi%2C%20I%27d%20like%20to%20explore%20Ranakpur%20Handicraft%20products" target="_blank" rel="noreferrer">Talk to us <span>↗</span></a>
   </header>
+  <nav class="menu-bar" id="menu-bar" aria-label="Product categories">
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-inner"><span class="menu-icon" aria-hidden="true"></span>Menu<span class="menu-current" id="menu-current"></span></button>
+    <div class="menu-inner" id="menu-inner"></div>
+  </nav>
   <main id="top">
     <section class="hero">
       <div class="hero-copy">
@@ -45,6 +51,11 @@
 
     <section class="trust-strip" aria-label="Collection highlights">
       <span>WOODEN HANDICRAFTS</span><b>✳</b><span>METAL ART & DÉCOR</span><b>✳</b><span>DEVOTIONAL PIECES</span><b>✳</b><span>THOUGHTFUL GIFTS</span>
+    </section>
+
+    <section class="category-section" id="categories">
+      <div class="section-heading"><div><p class="eyebrow">Our range</p><h2>Browse by category<span>.</span></h2></div></div>
+      <div class="category-tiles" id="category-tiles"></div>
     </section>
 
     <section class="wholesale-section" id="wholesale">
@@ -81,22 +92,20 @@
 
     <section class="catalog-section" id="catalog">
       <div class="section-heading">
-        <div><p class="eyebrow">Find your kind of craft</p><h2>Collected with care<span>.</span></h2></div>
-        <p>Little details, timeless forms and everyday objects with a distinctly Indian point of view.</p>
+        <div><p class="category-crumb" id="category-crumb" hidden><a href="./">Catalogue home</a></p><p class="eyebrow" id="catalog-eyebrow">Find your kind of craft</p><h2 id="catalog-title">Collected with care<span>.</span></h2></div>
+        <p id="catalog-intro">Little details, timeless forms and everyday objects with a distinctly Indian point of view.</p>
       </div>
       <div class="toolbar">
-        <div class="filters" role="group" aria-label="Filter products by category">
+        <div class="filters" role="group" aria-label="Filter products by material">
           <button class="filter-chip is-active" data-filter="All" type="button">All pieces <span class="filter-count" id="total-count">—</span></button>
           <button class="filter-chip" data-filter="Wood" type="button">Wood</button>
           <button class="filter-chip" data-filter="Metal" type="button">Metal</button>
-          <button class="filter-chip" data-filter="Devotional" type="button">Devotional</button>
-          <button class="filter-chip" data-filter="Utility" type="button">Everyday utility</button>
         </div>
         <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a piece..." aria-label="Search products"></label>
       </div>
       <div class="catalog-status" id="catalog-status" aria-live="polite">A curated selection from the Ranakpur Handicraft catalogue.</div>
       <div class="product-grid" id="product-grid" aria-live="polite"></div>
-      <div class="empty-state" id="empty-state" hidden><span>✳</span><h3>No pieces found</h3><p>Try another search or clear your filters.</p><button class="text-link" id="reset-filters" type="button">Show all pieces ↗</button></div>
+      <div class="empty-state" id="empty-state" hidden><span>✳</span><h3>No pieces found</h3><p>Try another search, or look through the full range.</p><button class="text-link" id="reset-filters" type="button">Show all pieces ↗</button></div>
       <div class="catalog-bottom"><a href="https://ranakpurhandicraft.com/shop-2/" target="_blank" rel="noreferrer" class="button button-outline">See the complete live shop <span>↗</span></a><p>Product availability and purchase options are managed by the original shop.</p></div>
     </section>
 
@@ -107,7 +116,7 @@
 
     <section class="enquiry-section" id="contact">
       <div><p class="eyebrow">For stores, studios & celebrations</p><h2>Looking for something<br><em>in a little more quantity?</em></h2></div>
-      <div class="enquiry-action"><p>Ask about bulk orders, gifting and product details. We’ll help you find the right pieces for your project.</p><a class="button button-light" href="https://wa.me/9166871978?text=Hi%2C%20I%27m%20interested%20in%20a%20bulk%20or%20gifting%20enquiry." target="_blank" rel="noreferrer">Start a conversation <span>↗</span></a></div>
+      <div class="enquiry-action"><p>Ask about bulk orders, gifting and product details. We’ll help you find the right pieces for your project.</p><a class="button button-light" href="https://wa.me/919166871978?text=Hi%2C%20I%27m%20interested%20in%20a%20bulk%20or%20gifting%20enquiry." target="_blank" rel="noreferrer">Start a conversation <span>↗</span></a></div>
       <span class="enquiry-flower" aria-hidden="true">✳</span>
     </section>
   </main>

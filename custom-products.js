@@ -8,6 +8,7 @@ window.CUSTOM_PRODUCTS = [
   //   id: 'my-new-product',
   //   name: 'Product name',
   //   category: 'Wood', // Wood, Metal, Devotional, Utility, or Decor
+  //   catalogueCategories: ['wooden-products', 'home-decor'], // slugs from categories.js
   //   material: 'Wood',
   //   dimensions: 'Not specified — ask us',
   //   description: 'Short product description.',

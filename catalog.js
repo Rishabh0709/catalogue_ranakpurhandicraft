@@ -1,0 +1,432 @@
+const OFFICIAL = 'https://ranakpurhandicraft.com';
+const products = [
+  {
+    id: 'deity-sinhasan', name: 'Traditional Wooden Deity Sinhasan', category: 'Devotional', material: 'Wood', dimensions: 'Ask us for current size options',
+    description: 'A traditional wooden seat for a home mandir or devotional corner. The official listing offers size options; check the product page for current availability and variant details.',
+    features: ['Traditional sinhasan form', 'Available in more than one size on the live listing'],
+    uses: ['Home mandir', 'Pooja room', 'Devotional gifting'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2025/11/wooden-sinhasan-diety-big-and-small-1.jpg',
+    source: `${OFFICIAL}/product/traditional-wooden-deity-sinhasan/`, tags: ['wood', 'mandir', 'temple', 'pooja']
+  },
+  {
+    id: 'wooden-deity-jhula', name: 'Wooden Handcrafted Deity Jhula', category: 'Devotional', sku: 'JHULA-002', material: 'Natural wood', dimensions: '10 × 7 × 10 in',
+    description: 'A handcrafted village-hut-inspired deity swing created for traditional pooja décor.',
+    features: ['Rustic jhopadi (hut) design', 'Handcrafted wooden piece', 'Lightweight and easy to hang'],
+    uses: ['Home temple and pooja room', 'Krishna devotional corner', 'Janmashtami and housewarming gifts'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2025/10/wooden-jhopadi-jhula-1-scaled.jpg',
+    source: `${OFFICIAL}/product/wooden-jhopadi-jhula/`, tags: ['wood', 'jhula', 'swing', 'temple', 'pooja']
+  },
+  {
+    id: 'metal-peacock-clock', name: 'Metal Peacock Design Clock', category: 'Metal', material: 'Metal', dimensions: 'Ask us for dimensions',
+    description: 'A decorative peacock-themed timepiece listed in the metal handicrafts collection.',
+    features: ['Peacock-inspired decorative design', 'Wall clock format'],
+    uses: ['Living room wall', 'Entryway', 'Housewarming gift'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2025/10/metal-peacock-clock-1-scaled.jpg',
+    source: `${OFFICIAL}/product/metal-peacock-wall-clock/`, tags: ['metal', 'clock', 'peacock', 'wall decor']
+  },
+  {
+    id: 'wooden-coasters', name: 'Handcrafted Wooden Tea Coasters', category: 'Utility', sku: 'COASTER-001', material: 'Wood', dimensions: '4.5 × 4.5 × 1.5 in',
+    description: 'A reusable handcrafted coaster set combining a decorative design with everyday table protection.',
+    features: ['Helps protect surfaces from heat and moisture', 'Reusable and easy to clean', 'Handcrafted by Indian artisans'],
+    uses: ['Dining and coffee tables', 'Kitchen counters', 'Office desks', 'Housewarming and corporate gifting'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2025/10/tea-coster-red-1-scaled.jpg',
+    source: `${OFFICIAL}/product/handcrafted-wooden-tea-coasters/`, tags: ['wood', 'coaster', 'table', 'gift']
+  },
+  {
+    id: 'wooden-coaster-designs', name: 'Wooden Tea Coasters — Elephant, Cup & Camel', category: 'Utility', sku: 'COASTER-002', material: 'High-quality wood (as described by seller)', dimensions: 'Elephant & camel: 2.5″W × 6″L × 6″H; cup: 3″W × 6″L × 6″H',
+    description: 'Wooden coasters with traditional Indian motifs, available in elephant, cup and camel designs and combinations. The listing’s dimensions section is marked N/A; the design-specific measurements above are from its product description.',
+    features: ['Hand-carved traditional designs', 'Natural wood finish', 'Design combinations available on the live listing'],
+    uses: ['Dining and coffee tables', 'Kitchen counters', 'Office desks', 'Housewarming and festival gifts'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2025/10/wooden-camel-Tea-coaster-1-scaled.jpg',
+    source: `${OFFICIAL}/product/handcrafted-wooden-tea-coasters-with-elephant-cup-camel-designs/`, tags: ['wood', 'coaster', 'camel', 'elephant', 'cup', 'gifting']
+  },
+  {
+    id: 'wooden-peacock-tealight', name: 'Peacock Design Wooden T-Light Holder', category: 'Devotional', sku: 'TEALIGHT-003', material: 'Wood', dimensions: '7.5 × 3 × 4.5 in',
+    description: 'A hand-painted wooden peacock motif holder for tea lights and small diyas. Listed colour and set combinations can vary; see the live product page for options.',
+    features: ['Peacock motif', 'Hand-painted red and blue colour options', 'Available as singles and sets', 'Seller notes that it creates patterns when lit'],
+    uses: ['Puja room and temple décor', 'Festive lighting', 'Dining table centrepiece', 'Housewarming and spiritual gifts'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2025/10/wooden-Peacock-t-light-blue-7-scaled.jpg',
+    source: `${OFFICIAL}/product/peacock-design-wooden-t-light-holder-red-blue/`, tags: ['wood', 'peacock', 'tea light', 'diya', 'festive']
+  },
+  {
+    id: 'krishna-metal-frame', name: 'Double Round Krishna Metal Wall Frame', category: 'Devotional', material: 'Metal', dimensions: '1 × 20 × 20 in',
+    description: 'A handcrafted double-ring wall frame featuring flute-playing Krishna, with hand-painted details and stone accents.',
+    features: ['Hand-painted turban, earrings and hands', 'Perforated metal face', 'Slim 1-inch profile', 'Ready-to-hang wall piece'],
+    uses: ['Entrance and foyer walls', 'Living room', 'Puja room', 'Janmashtami, housewarming and festive gifting'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2026/09/WhatsApp-Image-2026-09-23-at-16.48.11.jpeg',
+    source: `${OFFICIAL}/product/metal-flute-krishna-wall-frame/`, tags: ['metal', 'krishna', 'wall art', 'spiritual', 'frame']
+  },
+  {
+    id: 'metal-peacock-tealight', name: 'Metal Peacock Tea Light Holder', category: 'Metal', material: 'Metal', dimensions: 'Ask us for dimensions',
+    description: 'A peacock-inspired metal candle and tea-light holder listed in the devotional collection.',
+    features: ['Peacock motif', 'Designed for tea-light use'],
+    uses: ['Puja and festive décor', 'Tabletop accent', 'Gift giving'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2025/10/metal-peacock-tea-light-1-scaled.jpg',
+    source: `${OFFICIAL}/product/metal-peacock-tea-light-holder/`, tags: ['metal', 'peacock', 'tea light', 'diya']
+  },
+  {
+    id: 'wooden-dry-fruit-box', name: 'Wooden Peacock Dry Fruit Box', category: 'Utility', material: 'Wood', dimensions: 'Ask us for dimensions',
+    description: 'A decorative peacock-themed wooden box for serving or storing dry fruits. Please check the live listing for size and configuration.',
+    features: ['Peacock-inspired form', 'Decorative serving and storage piece'],
+    uses: ['Festive hosting', 'Dining table', 'Celebration and housewarming gifts'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2025/10/wooden-Peacock-dry-fruit-box-1-scaled.jpg',
+    source: `${OFFICIAL}/product/wooden-peacock-dry-fruit-box/`, tags: ['wood', 'peacock', 'box', 'dry fruit', 'storage', 'gift']
+  },
+  {
+    id: 'metal-ganesha-frame', name: 'Handcrafted Metal Flute Ganesha Wall Frame', category: 'Devotional', material: 'Metal', dimensions: 'Ask us for dimensions',
+    description: 'A handcrafted devotional metal wall frame listed for entrance and spiritual décor.',
+    features: ['Ganesha-inspired wall art', 'Handcrafted metal décor'],
+    uses: ['Entrance and living room walls', 'Puja room', 'Housewarming and festive gifts'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2026/09/WhatsApp-Image-2026-09-23-at-16.48.10.jpeg',
+    source: `${OFFICIAL}/product/metal-flute-ganesha-wall-frame/`, tags: ['metal', 'ganesha', 'wall art', 'spiritual']
+  },
+  {
+    id: 'rajasthani-musicians', name: 'Rajasthani Musician Figurine Set — Set of 3', category: 'Wood', material: 'Not specified on listing excerpt', dimensions: 'Ask us for dimensions',
+    description: 'A set of three musician figurines inspired by Rajasthan’s folk traditions. Confirm material and dimensions on the product page.',
+    features: ['Set of three figures', 'Rajasthani musician theme'],
+    uses: ['Tabletop display', 'Cultural gifting', 'Living room or office accent'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2025/10/Rajasthani-musician-3-in-1-1-scaled.jpg',
+    source: `${OFFICIAL}/product/rajasthani-musician-figurine-set-set-of-3/`, tags: ['figurine', 'rajasthani', 'musician', 'gift']
+  },
+  {
+    id: 'metal-elephant-key-holder', name: 'Metal Elephant Key Holder', category: 'Metal', material: 'Metal', dimensions: 'Ask us for dimensions',
+    description: 'A functional wall-mounted key holder with a decorative elephant motif.',
+    features: ['Decorative elephant design', 'Everyday key storage'],
+    uses: ['Entryway organization', 'Hallway wall', 'Housewarming gift'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2025/10/metal-elephant-key-hanger-1.jpg',
+    source: `${OFFICIAL}/product/metal-elephant-key-holder/`, tags: ['metal', 'elephant', 'key holder', 'utility']
+  },
+  {
+    id: 'metal-double-peacock-frame', name: 'Metal Double Peacock Wall Frame', category: 'Metal', material: 'Metal', dimensions: 'Ask us for dimensions',
+    description: 'A decorative double-peacock metal wall piece from the wall-art collection.',
+    features: ['Double peacock motif', 'Statement wall décor'],
+    uses: ['Living room and foyer', 'Feature wall', 'Cultural gifting'],
+    image: 'https://ranakpurhandicraft.com/wp-content/uploads/2026/09/double-peacock-wall-frame-1.webp',
+    source: `${OFFICIAL}/product/metal-double-peacock-wall-frame/`, tags: ['metal', 'peacock', 'wall frame', 'wall decor']
+  }
+];
+const customProducts = Array.isArray(window.CUSTOM_PRODUCTS) ? window.CUSTOM_PRODUCTS : [];
+
+const grid = document.querySelector('#product-grid');
+const searchInput = document.querySelector('#search');
+const status = document.querySelector('#catalog-status');
+const emptyState = document.querySelector('#empty-state');
+const dialog = document.querySelector('#product-dialog');
+let allProducts = [...products, ...customProducts];
+let activeFilter = 'All';
+
+const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const cleanText = (html = '') => {
+  const node = document.createElement('div');
+  node.innerHTML = html;
+  return (node.textContent || node.innerText || '').replace(/\s+/g, ' ').trim();
+};
+const bulletItems = (html = '') => {
+  const node = document.createElement('div');
+  node.innerHTML = html;
+  return [...node.querySelectorAll('li')].map((item) => cleanText(item.innerHTML)).filter(Boolean);
+};
+const sectionItems = (html = '', heading) => {
+  const node = document.createElement('div');
+  node.innerHTML = html;
+  const children = [...node.children];
+  const index = children.findIndex((item) => item.textContent.toLowerCase().includes(heading.toLowerCase()));
+  if (index < 0) return [];
+  const section = children[index];
+  const lines = section.textContent.split(/\n+/);
+  if (/gifting/i.test(heading) && children[index + 1]?.tagName === 'UL') {
+    lines.push(...[...children[index + 1].querySelectorAll('li')].map((item) => item.textContent));
+  }
+  return lines.map((line) => line.replace(/^[\s✔✅•⭐★📍✨]+/u, '').trim()).filter((line) => line && !line.toLowerCase().includes(heading.toLowerCase()) && !/^(great choice|perfect for)(\s+for)?:?$/i.test(line));
+};
+const summaryText = (html = '', name = '') => {
+  const node = document.createElement('div');
+  node.innerHTML = html;
+  const paragraphs = [...node.querySelectorAll('p')].map((item) => cleanText(item.innerHTML)).filter(Boolean);
+  return paragraphs.find((text) => text !== name && !/^(why you|where to use|perfect for gifting|adds meaning)/i.test(text)) || '';
+};
+const categoryFor = (product) => {
+  const text = `${product.name} ${(product.categories || []).map((item) => item.name).join(' ')} ${product.category || ''}`.toLowerCase();
+  if (/pooja|krishna|ganesha|ganesh|deity|sinhasan|jhula|temple|spiritual|diya|t-light|religious/.test(text)) return 'Devotional';
+  if (/coaster|storage|box|organizer|pen stand|key holder|tissue|utility|tray/.test(text)) return 'Utility';
+  if (/metal/.test(text)) return 'Metal';
+  if (/wood/.test(text)) return 'Wood';
+  return product.category || 'Decor';
+};
+const photoUrl = (product) => {
+  return galleryImages(product)[0]?.src || '';
+};
+const galleryImages = (product) => {
+  const images = (product.images || []).map((image) => typeof image === 'string' ? { src: image, alt: '' } : image).filter((image) => image?.src);
+  if (!images.length && product.image) images.push({ src: product.image, alt: product.name || '' });
+  return images.filter((image, index) => images.findIndex((other) => other.src === image.src) === index);
+};
+const materialOf = (product) => product.material || (/wood/i.test(product.name || '') && /metal/i.test(product.name || '') ? 'Wood & metal' : /metal/i.test(product.name || '') ? 'Metal' : /wood/i.test(product.name || '') ? 'Wood' : 'Ask us');
+const finishOf = (product) => product.finish || product.attributes?.filter((attribute) => /finish|colour|color/i.test(attribute.name)).map((attribute) => attribute.terms?.map((term) => term.name).join(', ')).filter(Boolean).join(', ') || 'Ask us';
+
+function render() {
+  const query = searchInput.value.trim().toLowerCase();
+  const visible = allProducts.filter((product) => {
+    const category = categoryFor(product);
+    const matchesCategory = activeFilter === 'All' || category === activeFilter || (activeFilter === 'Wood' && (/wood/i.test(product.material || '') || /wood/i.test(product.name))) || (activeFilter === 'Metal' && (/metal/i.test(product.material || '') || /metal/i.test(product.name)));
+    const searchable = `${product.name} ${product.description || ''} ${category} ${(product.tags || []).join(' ')} ${product.material || ''}`.toLowerCase();
+    return matchesCategory && searchable.includes(query);
+  });
+  grid.innerHTML = visible.map((product, index) => {
+    const image = photoUrl(product);
+    const title = escapeHtml(product.name);
+    const source = escapeHtml(product.source || product.permalink || `${OFFICIAL}/shop-2/`);
+    return `<article class="product-card" style="--card-index:${index}">
+      <button class="product-image-button" type="button" data-open="${escapeHtml(product.id)}" aria-label="View details for ${title}">
+        ${image ? `<img src="${escapeHtml(image)}" alt="${title}" loading="lazy" onerror="this.closest('.product-card').classList.add('image-missing');this.remove()">` : '<span class="image-placeholder">✳</span>'}
+        <span class="image-overlay">View piece <b>↗</b></span>
+      </button>
+      <div class="product-meta"><span>${escapeHtml(categoryFor(product))}</span><span class="product-dot">✳</span></div>
+      <h3><button class="product-title" type="button" data-open="${escapeHtml(product.id)}">${title}</button></h3>
+      <p class="product-material">${escapeHtml(materialOf(product))}</p>
+      <div class="product-card-bottom"><span>${escapeHtml(product.dimensions || 'Dimensions on request')}</span><a href="${source}" target="_blank" rel="noreferrer" aria-label="View ${title} on official shop">↗</a></div>
+    </article>`;
+  }).join('');
+  document.querySelector('#total-count').textContent = allProducts.length;
+  status.textContent = `${visible.length} ${visible.length === 1 ? 'piece' : 'pieces'} shown${allProducts.length > products.length ? ' · live catalogue connected' : ' · curated catalogue preview'}.`;
+  emptyState.hidden = visible.length > 0;
+  grid.hidden = visible.length === 0;
+}
+
+function list(items = []) {
+  if (!items?.length) return '<p class="not-listed">Not listed by the seller — ask us for details.</p>';
+  return `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+}
+
+function openProduct(id) {
+  const product = allProducts.find((item) => String(item.id) === String(id));
+  if (!product) return;
+  const name = product.name || 'Handcrafted piece';
+  const category = categoryFor(product);
+  const images = galleryImages(product);
+  const image = images[0]?.src || '';
+  const description = product.description ? cleanText(product.description) : 'See the official product page for the current description and availability.';
+  const features = product.features || product.short_description ? (product.features || [cleanText(product.short_description)]) : [];
+  const uses = product.uses || [];
+  const material = materialOf(product);
+  const dimensions = product.dimensions || 'Not specified — ask us';
+  const sku = product.sku || 'Not listed — ask us';
+  const finish = finishOf(product);
+  const options = product.options || '';
+  const permalink = product.source || product.permalink || `${OFFICIAL}/shop-2/`;
+  document.querySelector('#dialog-content').innerHTML = `<div class="dialog-gallery"><div class="dialog-image">${image ? `<img id="main-product-image" src="${escapeHtml(image)}" alt="${escapeHtml(name)}">` : '<span class="image-placeholder">✳</span>'}</div>
+    ${images.length > 1 ? `<div class="gallery-thumbnails" aria-label="All product images">${images.map((item, index) => `<button class="gallery-thumb${index === 0 ? ' is-selected' : ''}" type="button" data-gallery-src="${escapeHtml(item.src)}" data-gallery-alt="${escapeHtml(item.alt || name)}" aria-label="Show image ${index + 1} of ${images.length} for ${escapeHtml(name)}" aria-pressed="${index === 0}"><img src="${escapeHtml(item.src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>
+    <div class="dialog-details"><p class="eyebrow">${escapeHtml(category)} · Ranakpur Handicraft</p><h2 id="dialog-title">${escapeHtml(name)}</h2>
+    <p class="dialog-description">${escapeHtml(description)}</p>
+    <p class="product-sku"><span>SKU</span> ${escapeHtml(sku)}</p>
+    <div class="spec-list"><div><span>Material</span><strong>${escapeHtml(material)}</strong></div><div><span>Dimensions</span><strong>${escapeHtml(dimensions)}</strong></div><div><span>Finish / colour</span><strong>${escapeHtml(finish)}</strong></div></div>
+    ${options ? `<p class="product-options"><strong>Options:</strong> ${escapeHtml(options)}</p>` : ''}
+    <div class="detail-columns"><section><h3>Product features</h3>${list(features)}</section><section><h3>Where it belongs</h3>${list(uses)}</section></div>
+    <p class="detail-note">Handmade pieces may have small variations in colour and finish. For exact measurements, current options and availability, confirm with the seller.</p>
+    <div class="dialog-actions"><a class="button button-dark" href="${escapeHtml(permalink)}" target="_blank" rel="noreferrer">See official product <span>↗</span></a><a class="text-link" href="https://wa.me/9166871978?text=${encodeURIComponent(`Hi, please share details for ${name}`)}" target="_blank" rel="noreferrer">Ask on WhatsApp ↗</a></div></div>`;
+  dialog.showModal();
+}
+
+document.querySelectorAll('.filter-chip').forEach((button) => button.addEventListener('click', () => {
+  document.querySelector('.filter-chip.is-active')?.classList.remove('is-active');
+  button.classList.add('is-active');
+  activeFilter = button.dataset.filter;
+  render();
+}));
+searchInput.addEventListener('input', render);
+document.querySelector('#reset-filters').addEventListener('click', () => {
+  activeFilter = 'All'; searchInput.value = '';
+  document.querySelector('.filter-chip.is-active')?.classList.remove('is-active');
+  document.querySelector('[data-filter="All"]').classList.add('is-active');
+  render();
+});
+grid.addEventListener('click', (event) => {
+  const target = event.target.closest('[data-open]');
+  if (target) openProduct(target.dataset.open);
+});
+document.querySelector('#dialog-content').addEventListener('click', (event) => {
+  const thumbnail = event.target.closest('[data-gallery-src]');
+  if (!thumbnail) return;
+  const mainImage = document.querySelector('#main-product-image');
+  if (!mainImage) return;
+  mainImage.src = thumbnail.dataset.gallerySrc;
+  mainImage.alt = thumbnail.dataset.galleryAlt;
+  document.querySelectorAll('.gallery-thumb').forEach((button) => {
+    const selected = button === thumbnail;
+    button.classList.toggle('is-selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+});
+document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+document.querySelector('#year').textContent = new Date().getFullYear();
+render();
+
+const bulkLines = document.querySelector('#bulk-product-lines');
+const bulkForm = document.querySelector('#bulk-enquiry-form');
+const bulkStatus = document.querySelector('#bulk-form-status');
+const addBulkLineButton = document.querySelector('#add-bulk-line');
+
+function addBulkProductLine(values = {}) {
+  if (bulkLines.children.length >= 20) {
+    bulkStatus.textContent = 'The enquiry supports up to 20 product lines.';
+    return;
+  }
+  const row = document.createElement('div');
+  row.className = 'bulk-product-line';
+  const select = document.createElement('select');
+  select.name = 'product';
+  select.required = true;
+  select.setAttribute('aria-label', 'Select a catalogue product');
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Select a catalogue product';
+  select.append(placeholder);
+  allProducts.forEach((product) => {
+    const option = document.createElement('option');
+    option.value = String(product.id);
+    option.textContent = `${product.sku ? `${product.sku} · ` : ''}${cleanText(product.name)}`;
+    select.append(option);
+  });
+  if (values.productId) select.value = values.productId;
+
+  const quantity = document.createElement('input');
+  quantity.type = 'number';
+  quantity.name = 'quantity';
+  quantity.min = '1';
+  quantity.step = '1';
+  quantity.required = true;
+  quantity.placeholder = 'Qty';
+  quantity.setAttribute('aria-label', 'Quantity');
+  quantity.value = values.quantity || '';
+
+  const notes = document.createElement('input');
+  notes.type = 'text';
+  notes.name = 'notes';
+  notes.maxLength = 200;
+  notes.placeholder = 'Size / finish / notes (optional)';
+  notes.setAttribute('aria-label', 'Requested size, finish or notes');
+  notes.value = values.notes || '';
+
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'remove-bulk-line';
+  remove.setAttribute('aria-label', 'Remove product line');
+  remove.textContent = '×';
+  remove.addEventListener('click', () => {
+    row.remove();
+    updateBulkLineControls();
+  });
+  row.append(select, quantity, notes, remove);
+  bulkLines.append(row);
+  updateBulkLineControls();
+}
+
+function refreshBulkProductOptions() {
+  if (!bulkLines) return;
+  const savedLines = [...bulkLines.querySelectorAll('.bulk-product-line')].map((row) => ({
+    productId: row.querySelector('[name="product"]').value,
+    quantity: row.querySelector('[name="quantity"]').value,
+    notes: row.querySelector('[name="notes"]').value
+  }));
+  bulkLines.innerHTML = '';
+  const rows = Math.max(1, savedLines.length);
+  for (let index = 0; index < rows; index += 1) {
+    addBulkProductLine(savedLines[index] || {});
+  }
+  updateBulkLineControls();
+}
+
+function updateBulkLineControls() {
+  const count = bulkLines.children.length;
+  addBulkLineButton.disabled = count >= 20;
+  addBulkLineButton.textContent = count >= 20 ? '20 product lines added' : '＋ Add another product';
+  bulkStatus.textContent = `${count} of 20 product lines`;
+}
+
+addBulkLineButton.addEventListener('click', addBulkProductLine);
+bulkForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const formData = new FormData(bulkForm);
+  const rows = [...bulkLines.querySelectorAll('.bulk-product-line')].map((row, index) => {
+    const productId = row.querySelector('[name="product"]').value;
+    const product = allProducts.find((item) => String(item.id) === productId);
+    return `${index + 1}. ${product?.sku ? `SKU ${product.sku} — ` : ''}${cleanText(product?.name || 'Product')} | Qty: ${row.querySelector('[name="quantity"]').value}${row.querySelector('[name="notes"]').value.trim() ? ` | Request: ${row.querySelector('[name="notes"]').value.trim()}` : ''}`;
+  });
+  const message = [
+    'Hello Ranakpur Handicraft, I would like a wholesale / multi-product quotation.',
+    `Name: ${formData.get('buyerName')}`,
+    `Business: ${formData.get('business') || 'Not provided'}`,
+    `Reply contact: ${formData.get('contact')}`,
+    `Delivery destination: ${formData.get('destination')}`,
+    `Order size: ${formData.get('orderBand')}`,
+    `Required by: ${formData.get('requiredBy') || 'Flexible / please advise'}`,
+    'Requested items:', ...rows,
+    'Please confirm MOQ, wholesale pricing, specifications and the achievable production/dispatch schedule for this mix.'
+  ].join('\n');
+  window.open(`https://wa.me/9166871978?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+  bulkStatus.textContent = 'WhatsApp opened with your itemised enquiry. Review it there and press Send.';
+});
+
+addBulkProductLine();
+
+// Local-file preview uses the public store endpoint. On the hosted subdomain,
+// products.php serves a same-origin, price-free cached catalogue response.
+async function loadLiveCatalogue() {
+  const collected = [];
+  try {
+    if (window.location.protocol === 'file:') {
+      for (let page = 1; page <= 10; page += 1) {
+        const response = await fetch(`${OFFICIAL}/wp-json/wc/store/v1/products?per_page=100&page=${page}`, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error('Store API unavailable');
+        const pageItems = await response.json();
+        if (!Array.isArray(pageItems)) throw new Error('Unexpected Store API response');
+        collected.push(...pageItems);
+        if (pageItems.length < 100) break;
+      }
+    } else {
+      const response = await fetch('./products.php', { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('Store API unavailable');
+      const pageItems = await response.json();
+      if (!Array.isArray(pageItems)) throw new Error('Unexpected Store API response');
+      collected.push(...pageItems);
+    }
+    if (!collected.length) return;
+    const live = collected.map((item) => {
+      const seeded = products.find((candidate) => candidate.source?.endsWith(`/product/${item.slug}/`));
+      const attrs = item.attributes || [];
+      const sizeAttribute = attrs.find((attribute) => /dimension|size/i.test(attribute.name));
+      const optionAttributes = attrs.filter((attribute) => !/dimension|size|material/i.test(attribute.name));
+      const extractedFeatures = bulletItems(item.short_description);
+      const extractedUses = [...sectionItems(item.description, 'Where to Use'), ...sectionItems(item.description, 'Perfect for Gifting')];
+      return {
+        ...seeded,
+        id: String(item.id), name: cleanText(item.name || seeded?.name),
+        sku: item.sku || seeded?.sku || '',
+        description: seeded?.description || summaryText(item.description, cleanText(item.name)) || cleanText(item.short_description || ''),
+        short_description: cleanText(item.short_description || ''),
+        features: seeded?.features?.length ? seeded.features : extractedFeatures.length ? extractedFeatures : sectionItems(item.description, 'Why You’ll Love It'),
+        uses: seeded?.uses?.length ? seeded.uses : extractedUses,
+        categories: item.categories || [], category: seeded?.category || categoryFor(item),
+        images: item.images || [], permalink: item.permalink,
+        source: item.permalink || seeded?.source,
+        material: seeded?.material || attrs.find((attribute) => /material/i.test(attribute.name))?.terms?.map((term) => term.name).join(', ') || '',
+        dimensions: seeded?.dimensions || (item.formatted_dimensions && item.formatted_dimensions !== 'N/A' ? item.formatted_dimensions : '') || sizeAttribute?.terms?.map((term) => term.name).join(', ') || '',
+        options: optionAttributes.map((attribute) => `${attribute.name}: ${attribute.terms?.map((term) => term.name).join(', ')}`).filter(Boolean).join(' · '),
+        tags: [...(seeded?.tags || []), ...(item.categories || []).map((category) => category.name)]
+      };
+    });
+    const liveSlugs = new Set(collected.map((item) => item.slug).filter(Boolean));
+    const localOnly = customProducts.filter((product) => {
+      const sourceSlug = product.source?.match(/\/product\/([^/]+)/)?.[1];
+      return !sourceSlug || !liveSlugs.has(sourceSlug);
+    });
+    allProducts = [...live, ...localOnly];
+    status.textContent = 'Connected to the live product catalogue.';
+    render();
+    refreshBulkProductOptions();
+  } catch (error) {
+    console.info('Showing curated catalogue because the live shop API could not be reached.', error);
+  }
+}
+loadLiveCatalogue();

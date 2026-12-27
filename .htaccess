@@ -1,0 +1,18 @@
+# One page per category: /wall-statements and so on.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Old ?category= links go to the new address.
+RewriteCond %{HTTP_HOST} ^catalogue\. [NC]
+RewriteCond %{QUERY_STRING} ^category=([a-z0-9-]+)$
+RewriteRule ^(index\.html)?$ /%1 [R=302,L,QSD]
+
+# No trailing slash, so the page finds its styles and photos.
+RewriteCond %{HTTP_HOST} ^catalogue\. [NC]
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-z0-9-]+)/$ /$1 [R=301,L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-z0-9-]+)$ category.php?category=$1 [L,QSA]
+</IfModule>

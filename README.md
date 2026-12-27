@@ -17,3 +17,7 @@ After changing a CSS or JS file, raise its `?v=` number in `index.html` so visit
 ## Adding a product
 
 Make a folder in `products/` with the photos and a `product.json` (copy `products/_TEMPLATE/product.json`). `folder-products.php` reads these folders; open `folder-products.php?check=1` to see what is shown.
+
+## Category pages
+
+Each category has its own page, e.g. `/wall-statements`. `.htaccess` sends it to `category.php`, which adds the title, description and preview picture from `categories.js`.

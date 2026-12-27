@@ -118,7 +118,11 @@ let activeFilter = 'All';
 // Categories come from categories.js. The chosen one is kept in the web address
 // (?category=wall-statements), so every category has a link that can be shared.
 const categories = Array.isArray(window.CATALOGUE_CATEGORIES) ? window.CATALOGUE_CATEGORIES : [];
-const categoryFromUrl = () => categories.find((item) => item.slug === new URLSearchParams(window.location.search).get('category')) || null;
+// Each category has its own page (/wall-statements). Older ?category= links still work.
+const categoryFromUrl = () => {
+  const slug = new URLSearchParams(window.location.search).get('category') || window.location.pathname.split('/').pop();
+  return categories.find((item) => item.slug === slug) || null;
+};
 let activeCategory = categoryFromUrl();
 
 const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -299,7 +303,18 @@ const menuInner = document.querySelector('#menu-inner');
 const menuToggle = document.querySelector('#menu-toggle');
 const pageTitle = document.title;
 const defaultHeading = ['#catalog-eyebrow', '#catalog-title', '#catalog-intro'].map((selector) => [selector, document.querySelector(selector).innerHTML]);
-const categoryHref = (category) => (category ? `?category=${category.slug}` : './#catalog');
+const categoryHref = (category) => (category ? `./${category.slug}` : './#catalog');
+
+function renderShare() {
+  const box = document.querySelector('#category-share');
+  box.hidden = !activeCategory;
+  if (!activeCategory) return;
+  const url = new URL(categoryHref(activeCategory), window.location.href).href;
+  document.querySelector('#share-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${activeCategory.name} from Ranakpur Handicraft: ${url}`)}`;
+  const copy = document.querySelector('#copy-link');
+  copy.textContent = 'Copy page link';
+  copy.onclick = () => navigator.clipboard.writeText(url).then(() => { copy.textContent = 'Link copied'; }, () => window.prompt('Copy this link:', url));
+}
 
 function renderMenu() {
   const link = (category) => {
@@ -349,6 +364,7 @@ function showCategory() {
   // The Wood / Metal buttons add nothing inside the Wooden and Metal categories.
   document.querySelector('.filters').hidden = /^(wooden|metal)-products$/.test(activeCategory?.slug || '');
   searchInput.placeholder = activeCategory ? 'Search this category...' : 'Find a piece...';
+  renderShare();
   renderMenu();
   render();
 }
@@ -359,7 +375,7 @@ function openCategory(category) {
   searchInput.value = '';
   document.querySelector('.filter-chip.is-active')?.classList.remove('is-active');
   document.querySelector('[data-filter="All"]').classList.add('is-active');
-  window.history.pushState(null, '', category ? categoryHref(category) : `${window.location.pathname}#catalog`);
+  window.history.pushState(null, '', categoryHref(category));
   showCategory();
   closeMenus();
   if (category) window.scrollTo({ top: 0, behavior: 'instant' });

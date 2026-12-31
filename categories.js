@@ -109,7 +109,7 @@ window.CATALOGUE_CATEGORIES = [
   {
     slug: 'stools-tables-furniture', name: 'Stools, Tables & Furniture', inBar: false,
     cover: '2025/10/wooden-panting-nesting-stool-set-of-3-1-scaled.jpg',
-    intro: 'Accent stools, nesting sets, bajots and bedside pieces.',
+    intro: 'Accent stools, nesting sets, bajots, bedside pieces, cabinets and chests.',
     storeCategories: ['Tables & Stools'],
     nameWords: ['stool', 'accent table', 'bedside', 'bajot'],
     add: [], remove: []

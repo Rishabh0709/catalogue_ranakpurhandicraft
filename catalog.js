@@ -613,9 +613,10 @@ renderTiles();
 // shop product replaces that shop entry, so it is never listed twice.
 let shopProducts = allProducts;
 let folderProducts = [];
+let rangeProducts = []; // the bulk range in range/range.json, listed after the other pieces
 function showProducts() {
   const replaced = new Set(folderProducts.filter((product) => product.source).map(shopSlug));
-  allProducts = [...folderProducts, ...shopProducts.filter((product) => !replaced.has(shopSlug(product)))];
+  allProducts = [...folderProducts, ...shopProducts.filter((product) => !replaced.has(shopSlug(product))), ...rangeProducts];
   renderMenu();
   renderTiles();
   render();
@@ -631,6 +632,18 @@ async function loadFolderProducts() {
     showProducts();
   } catch (error) {
     console.info('No folder products could be loaded.', error);
+  }
+}
+
+async function loadRangeProducts() {
+  try {
+    const response = await fetch('./range/range.json', { headers: { Accept: 'application/json' }, cache: 'no-cache' });
+    const items = response.ok ? await response.json() : [];
+    if (!Array.isArray(items) || !items.length) return;
+    rangeProducts = items;
+    showProducts();
+  } catch (error) {
+    console.info('The wider range could not be loaded.', error);
   }
 }
 
@@ -694,3 +707,4 @@ async function loadLiveCatalogue() {
 }
 loadLiveCatalogue();
 loadFolderProducts();
+loadRangeProducts();

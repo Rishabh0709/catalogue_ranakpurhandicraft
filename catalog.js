@@ -352,11 +352,12 @@ function renderTiles() {
   document.querySelector('#category-tiles').innerHTML = categories.map((category) => {
     const items = allProducts.filter((product) => inCategory(product, category));
     if (!items.length) return '';
-    // Prefer a photo that no earlier tile has used.
+    // The cover set in categories.js, or else a photo that no earlier tile has used.
     const pick = items.find((product) => photoUrl(product) && !used.has(photoUrl(product))) || items[0];
-    const image = photoUrl(pick);
+    const spare = photoUrl(pick);
+    const image = category.cover ? `${OFFICIAL}/wp-content/uploads/${category.cover}` : spare;
     used.add(image);
-    return `<a class="category-tile" href="${pageHref(category.slug)}" data-page="${escapeHtml(category.slug)}"><span class="category-tile-image">${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy">` : ''}</span><strong>${escapeHtml(category.name)}</strong><small>${items.length} ${items.length === 1 ? 'product' : 'products'}</small></a>`;
+    return `<a class="category-tile" href="${pageHref(category.slug)}" data-page="${escapeHtml(category.slug)}"><span class="category-tile-image">${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy" data-spare="${escapeHtml(spare)}" onerror="this.onerror=null;this.src=this.dataset.spare">` : ''}</span><strong>${escapeHtml(category.name)}</strong><small>${items.length} ${items.length === 1 ? 'product' : 'products'}</small></a>`;
   }).join('');
 }
 

@@ -9,6 +9,9 @@
     name       Shown in the menu.
     intro      One line shown at the top of the category page.
     inBar      true = shown directly in the menu bar. false = under "More".
+    cover      Home page photo: its address after /wp-content/uploads/ on the main
+               store. Use a different product for each category. Without one, a
+               product photo is picked automatically.
     storeCategories  Main-store (WooCommerce) categories to pull in. New products
                      added to these on ranakpurhandicraft.com appear here on their own.
     nameWords  Also include any product whose name contains one of these words.
@@ -18,6 +21,7 @@
 window.CATALOGUE_CATEGORIES = [
   {
     slug: 'wooden-products', name: 'Wooden Products', inBar: true,
+    cover: '2025/10/wooden-painting-jewellery-drawer-1-scaled.jpg',
     intro: 'Carved and hand-painted wooden décor, furniture, storage and pooja pieces.',
     storeCategories: ['Wooden Handicrafts'],
     nameWords: ['wooden'],
@@ -26,6 +30,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'metal-products', name: 'Metal Products', inBar: true,
+    cover: '2025/10/metal-Gujarati-man-woman-1-scaled.jpg',
     intro: 'Handcrafted metal wall art, clocks, figurines and everyday pieces.',
     storeCategories: ['Metal Handicrafts'],
     nameWords: ['metal'],
@@ -34,6 +39,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'wall-statements', name: 'Wall Statements', inBar: true,
+    cover: '2026/09/WhatsApp-Image-2026-09-23-at-16.48.11.jpeg',
     intro: 'Wall frames, wall art and hanging pieces that give a room its focal point.',
     storeCategories: ['Wall Art', 'Devotional Wall Art'],
     nameWords: ['wall frame', 'wall art', 'wall clock'],
@@ -42,6 +48,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'home-decor', name: 'Home Décor', inBar: true,
+    cover: '2025/10/matel-flamingo-2x1-1-scaled.jpg',
     intro: 'Decorative pieces for living rooms, bedrooms, entryways and shelves.',
     storeCategories: ['Home Decor'],
     nameWords: ['wall frame', 'wall art', 'figurine', 'showpiece', 'clock'],
@@ -50,6 +57,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'festive-decor', name: 'Festive Décor', inBar: true,
+    cover: '2025/09/MG_3324-scaled.jpg',
     intro: 'T-lights, diyas, sinhasans and hosting pieces for Diwali, weddings and celebrations.',
     storeCategories: ['Indian Festive & Gifting Specials', 'T-Light & Candle Holders', 'Pooja Chowkis, Sinhasans & Jhulas', 'Dry Fruit Boxes'],
     nameWords: ['t-light', 'tea light', 'tea-light', 'diya', 'sinhasan', 'jhula', 'bajot', 'krishna', 'ganesha', 'dry fruit'],
@@ -58,6 +66,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'hotel-resort-airbnb-decor', name: 'Hotel, Resort & Airbnb Décor', inBar: true,
+    cover: '2025/10/wooden-4elephant-table-2-scaled.jpg',
     intro: 'Statement walls, accent furniture and guest-room pieces with a Rajasthani character.',
     storeCategories: ['Wall Art', 'Tables & Stools', 'Clocks', 'Key Holders', 'Coasters & Trays'],
     nameWords: ['wall frame', 'wall art', 'stool', 'clock', 'key holder', 'coaster', 'tissue box'],
@@ -66,6 +75,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'pooja-devotional', name: 'Pooja & Devotional', inBar: false,
+    cover: '2025/10/wooden-jhopadi-jhula-2-scaled.jpg',
     intro: 'Sinhasans, jhulas, deity wall art and lights for the home temple.',
     storeCategories: ['Pooja & Spiritual', 'Pooja Chowkis, Sinhasans & Jhulas', 'Devotional Wall Art'],
     nameWords: ['sinhasan', 'jhula', 'krishna', 'ganesha', 'bajot', 'diya', 'pooja'],
@@ -73,6 +83,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 't-lights-candle-holders', name: 'T-Lights & Candle Holders', inBar: false,
+    cover: '2025/10/metal-peacock-tea-light-5-scaled.jpg',
     intro: 'Hand-painted and metal holders for tea lights and diyas.',
     storeCategories: ['T-Light & Candle Holders'],
     nameWords: ['t-light', 'tea light', 'tea-light', 'diya'],
@@ -80,6 +91,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'clocks', name: 'Clocks', inBar: false,
+    cover: '2025/10/metal-train-engine-clock-small-and-big-1-scaled.jpg',
     intro: 'Decorative metal clocks with working quartz movements.',
     storeCategories: ['Clocks'],
     nameWords: ['clock'],
@@ -87,6 +99,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'figurines-showpieces', name: 'Figurines & Showpieces', inBar: false,
+    cover: '2025/10/wooden-rajasthani-musician-1-scaled.jpg',
     intro: 'Musicians, couples, animals and folk characters for shelves and tabletops.',
     storeCategories: ['Figurines & Showpieces'],
     nameWords: ['figurine', 'showpiece'],
@@ -95,6 +108,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'stools-tables-furniture', name: 'Stools, Tables & Furniture', inBar: false,
+    cover: '2025/10/wooden-panting-nesting-stool-set-of-3-1-scaled.jpg',
     intro: 'Accent stools, nesting sets, bajots and bedside pieces.',
     storeCategories: ['Tables & Stools'],
     nameWords: ['stool', 'accent table', 'bedside', 'bajot'],
@@ -102,6 +116,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'trays-boxes-coasters', name: 'Trays, Boxes & Coasters', inBar: false,
+    cover: '2025/10/wooden-tray-set-of-3-1-scaled.jpg',
     intro: 'Serving trays, dry fruit boxes, organisers, tissue boxes and coasters.',
     storeCategories: ['Coasters & Trays', 'Dry Fruit Boxes', 'Organisers & Tissue Boxes'],
     nameWords: ['tray', 'dry fruit', 'coaster', 'tissue box', 'organizer'],
@@ -109,6 +124,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'key-holders-pen-stands', name: 'Key Holders & Pen Stands', inBar: false,
+    cover: '2025/10/metal-ganesha-key-hanger-1-scaled.jpg',
     intro: 'Useful pieces for entryways, desks and reception counters.',
     storeCategories: ['Key Holders', 'Pen Stands'],
     nameWords: ['key holder', 'pen stand'],
@@ -116,6 +132,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'corporate-gifts', name: 'Corporate Gifts', inBar: false,
+    cover: '2025/10/tea-coster-red-1-scaled.jpg',
     intro: 'Pieces suited to client, employee and event gifting in quantity.',
     storeCategories: ['Corporate & Bulk Gifts'],
     nameWords: [],
@@ -123,6 +140,7 @@ window.CATALOGUE_CATEGORIES = [
   },
   {
     slug: 'rajasthani-heritage', name: 'Rajasthani Heritage', inBar: false,
+    cover: '2025/10/metal-Rajasthani-village-frame-4-scaled.jpg',
     intro: 'Folk musicians, village scenes, elephants and peacocks from Rajasthan’s craft tradition.',
     storeCategories: ['Royal Rajasthani Heritage'],
     nameWords: ['rajasthani'],

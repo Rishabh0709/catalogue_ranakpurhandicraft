@@ -1,0 +1,109 @@
+/* Which parts show on each page. catalog.js and category.php set the class on <body>. */
+.view-home .catalog-section,.view-home .wholesale-section,
+.view-products .hero,.view-products .category-section,.view-products .wholesale-section,.view-products .story-section,
+.view-enquiry .hero,.view-enquiry .category-section,.view-enquiry .catalog-section,.view-enquiry .story-section,.view-enquiry .enquiry-section{display:none}
+.enquiry-float[hidden],.enquiry-empty[hidden],.enquiry-head [hidden]{display:none}
+
+/* Home */
+.view-home .hero{min-height:0;padding-top:36px;padding-bottom:20px}
+.view-home .hero h1{font-size:clamp(36px,4.6vw,62px);letter-spacing:-.035em}
+.view-home .hero-description{font-size:16px;line-height:1.65;max-width:470px;margin:20px 0 26px}
+.view-home .hero-art{height:350px}
+.view-home .category-section{padding-top:28px;padding-bottom:84px}
+.home-search{display:flex;max-width:470px;margin-bottom:24px}
+.home-search input{flex:1;min-width:0;height:50px;padding:0 14px;border:1px solid #a9a397;border-right:0;border-radius:0;background:#fffdf8;color:var(--ink);font-size:16px}
+.home-search .button{border:0;font-size:14px;cursor:pointer}
+.home-search .button:hover{transform:none}
+.text-link{font-size:14px;padding:4px 0}
+
+/* Product pages */
+.view-products .catalog-section{padding-top:44px;padding-bottom:70px}
+.section-heading h1,.wholesale-heading h1{font:500 clamp(36px,4.6vw,56px)/1.1 var(--serif);letter-spacing:-.035em;margin:0}
+.view-products .section-heading{margin-bottom:26px}
+.view-products .section-heading>p{font-size:15px;line-height:1.6;max-width:360px}
+.category-crumb{font-size:14px}
+.category-crumb a{display:inline-block;padding:2px 0}
+.filter-chip,.filter-count,.catalog-status{font-size:14px}
+.search-box{height:44px;min-width:280px}
+.search-box input{font-size:16px}
+.search-box:focus-within{outline:2px solid var(--orange);outline-offset:2px}
+.product-card{display:flex;flex-direction:column}
+.product-meta{font-size:12px;letter-spacing:.06em}
+.product-material,.product-size{font-size:14px;line-height:1.45;color:#66645d;margin:2px 0}
+.product-size{margin-bottom:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.add-button{justify-content:center;border:1px solid var(--ink);background:transparent;color:var(--ink);font-size:14px;min-height:44px;padding:8px 14px;cursor:pointer}
+.add-button:hover{background:var(--ink);color:#fff;transform:none}
+.add-button.is-added{background:var(--green);border-color:var(--green);color:#fff}
+.product-card .add-button{width:100%;margin-top:auto}
+.catalog-bottom p{font-size:14px}
+.button{font-size:14px}
+.button:focus-visible,.text-link:focus-visible,.product-title:focus-visible,.enquiry-name button:focus-visible,.enquiry-remove:focus-visible,.enquiry-float:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* Product window */
+.dialog-description,.dialog-actions .text-link,.dialog-actions .button,.product-sku,.product-options,.spec-list strong{font-size:14px}
+.detail-columns ul,.not-listed,.detail-note{font-size:13px}
+.spec-list span,.product-sku span{font-size:11px}
+.dialog-actions .add-button{background:var(--ink);color:#fff;padding:12px 20px}
+.dialog-actions .add-button.is-added{background:var(--green)}
+
+.enquiry-section .enquiry-action p{font-size:15px;line-height:1.6}
+.enquiry-section .enquiry-action .text-link{display:inline-block;margin:14px 0 0 20px}
+.site-footer>p,.footer-links{font-size:14px}.site-footer>small{font-size:12px}
+
+/* Floating button */
+.enquiry-float{position:fixed;right:22px;bottom:22px;z-index:15;display:flex;align-items:center;gap:10px;min-height:50px;padding:0 18px;border-radius:25px;background:var(--orange);color:#fff;font-size:15px;font-weight:600;box-shadow:0 8px 26px #24241f40}
+.enquiry-float:hover{background:#a34829}
+.enquiry-float b{min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#fff;color:#a34829;font-size:14px;line-height:24px;text-align:center}
+
+/* Enquiry page */
+.view-enquiry .wholesale-section{padding-top:44px}
+.view-enquiry .wholesale-heading{margin-bottom:28px}
+.wholesale-intro{font-size:16px;line-height:1.65;max-width:680px}
+.bulk-builder h2{font:500 26px/1.2 var(--serif);margin:0}
+.bulk-builder h2 span{font:400 15px var(--sans);color:#66645d}
+.enquiry-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.enquiry-head .text-link,.enquiry-remove{background:none;border:0;border-bottom:1px solid currentColor;color:inherit;cursor:pointer}
+.enquiry-empty{padding:26px 0;border-top:1px solid #d0c8bb}
+.enquiry-empty p{font-size:16px;line-height:1.6;margin:0 0 18px}
+.enquiry-lines{list-style:none;margin:0;padding:0}
+.enquiry-line{display:grid;grid-template-columns:84px minmax(0,1.6fr) 110px minmax(0,1.2fr) auto;gap:18px;align-items:center;padding:16px 0;border-top:1px solid #d0c8bb}
+.enquiry-photo{height:84px;background:#f8f5ee;padding:6px}
+.enquiry-photo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.enquiry-name button{all:unset;cursor:pointer;font:500 17px/1.35 var(--serif)}
+.enquiry-name button:hover{color:var(--orange)}
+.enquiry-name small{display:block;margin-top:5px;font-size:14px;line-height:1.5;color:#66645d}
+.enquiry-qty,.enquiry-notes,.enquiry-add label,.view-enquiry .bulk-buyer-fields label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:#4f5048}
+.enquiry-line input,.enquiry-add select,.view-enquiry .bulk-buyer-fields input,.view-enquiry .bulk-buyer-fields select{width:100%;min-width:0;height:46px;border:1px solid #b9b1a3;border-radius:0;background:#fbf9f4;padding:0 11px;color:var(--ink);font:16px var(--sans)}
+.enquiry-line input:focus,.enquiry-add select:focus{outline:2px solid var(--orange);outline-offset:1px}
+.enquiry-remove{align-self:end;margin-bottom:9px;padding:4px 0;font-size:14px}
+.enquiry-add{padding:18px 0 34px;border-top:1px solid #d0c8bb}
+.enquiry-add>div{display:flex;gap:10px;max-width:600px;margin-top:6px}
+.enquiry-add .button{background:transparent;cursor:pointer}
+.enquiry-add .button:hover{background:var(--ink)}
+.view-enquiry .bulk-buyer-fields{margin:16px 0 8px}
+.view-enquiry .bulk-form-actions{justify-content:flex-start;gap:24px}
+.view-enquiry .bulk-form-actions .button{border:0;font-size:15px;min-height:50px}
+.view-enquiry .bulk-privacy-note,.view-enquiry .bulk-form-status{font-size:14px}
+.view-enquiry .bulk-form-status:not(:empty){font-weight:600}
+.view-enquiry .wholesale-answer-grid{margin:52px 0 0}
+.wholesale-answer>span{font-size:11px}
+.wholesale-answer p{font-size:14px;line-height:1.65}
+
+@media(max-width:900px){
+.enquiry-line{grid-template-columns:84px minmax(0,1fr) auto;gap:12px 14px;align-items:start}
+.enquiry-photo{height:72px}
+.enquiry-name{grid-column:2/4}
+.enquiry-qty{grid-column:1/2}
+.enquiry-notes{grid-column:2/4}
+.enquiry-remove{grid-column:2/4;justify-self:end;margin:0}}
+@media(max-width:650px){
+.view-home .hero{padding-top:30px;padding-bottom:18px}
+.view-home .hero-art{height:230px;margin-top:22px}
+.view-home .category-section{padding-top:26px;padding-bottom:60px}
+.view-products .catalog-section,.view-enquiry .wholesale-section{padding-top:28px}
+.view-products .section-heading>p{margin-top:12px}
+.search-box{min-width:0}
+.add-button{padding:8px 6px}
+.enquiry-float{right:16px;bottom:16px}
+.view-enquiry .bulk-form-actions{align-items:center}
+.site-footer{padding-bottom:84px}}

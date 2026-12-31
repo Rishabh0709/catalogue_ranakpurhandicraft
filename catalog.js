@@ -115,15 +115,24 @@ const dialog = document.querySelector('#product-dialog');
 let allProducts = [...products, ...customProducts];
 let activeFilter = 'All';
 
-// Categories come from categories.js. The chosen one is kept in the web address
-// (?category=wall-statements), so every category has a link that can be shared.
+// Pages: '' is the home page, 'all-products' the full range, 'enquiry' the enquiry
+// list, and every category in categories.js has its own (/wall-statements).
+// They all share index.html; the address decides which parts show.
+const ALL = 'all-products';
+const ENQUIRY = 'enquiry';
+const HOME_TITLE = 'Ranakpur Handicraft — Product Catalogue & Wholesale Enquiries';
 const categories = Array.isArray(window.CATALOGUE_CATEGORIES) ? window.CATALOGUE_CATEGORIES : [];
-// Each category has its own page (/wall-statements). Older ?category= links still work.
-const categoryFromUrl = () => {
+const findCategory = (slug) => categories.find((item) => item.slug === slug) || null;
+const pageFromUrl = () => {
+  // Links to sections of the old single page still work, as do ?category= links.
+  const moved = { '#catalog': ALL, '#wholesale': ENQUIRY }[window.location.hash];
   const slug = new URLSearchParams(window.location.search).get('category') || window.location.pathname.split('/').pop();
-  return categories.find((item) => item.slug === slug) || null;
+  if (slug === ALL || slug === ENQUIRY || findCategory(slug)) return slug;
+  return moved || '';
 };
-let activeCategory = categoryFromUrl();
+let page = pageFromUrl();
+let activeCategory = findCategory(page);
+let shownAddress = '';
 
 const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const cleanText = (html = '') => {
@@ -206,6 +215,7 @@ const finishOf = (product) => product.finish || product.attributes?.filter((attr
 const enquiryLink = (name) => `https://wa.me/919166871978?text=${encodeURIComponent(`Hi, please share details for ${name}`)}`;
 
 function render() {
+  if (page === '' || page === ENQUIRY) return; // no product grid on these pages
   const words = searchText(searchInput.value).split(/[^a-z0-9]+/).filter(Boolean).map((word) => (word.length > 3 ? word.replace(/s$/, '') : word));
   const visible = allProducts.filter((product) => {
     const category = categoryFor(product);
@@ -217,8 +227,6 @@ function render() {
   grid.innerHTML = visible.map((product, index) => {
     const image = photoUrl(product);
     const title = escapeHtml(product.name);
-    const ownOnly = product.fromFolder && !product.source; // no page on the main shop
-    const source = escapeHtml(ownOnly ? enquiryLink(product.name) : product.source || product.permalink || `${OFFICIAL}/shop-2/`);
     return `<article class="product-card" style="--card-index:${index}">
       <button class="product-image-button" type="button" data-open="${escapeHtml(product.id)}" aria-label="View details for ${title}">
         ${image ? `<img src="${escapeHtml(image)}" alt="${title}" loading="lazy" onerror="this.closest('.product-card').classList.add('image-missing');this.remove()">` : '<span class="image-placeholder">✳</span>'}
@@ -227,13 +235,15 @@ function render() {
       <div class="product-meta"><span>${escapeHtml(categoryFor(product))}</span><span class="product-dot">✳</span></div>
       <h3><button class="product-title" type="button" data-open="${escapeHtml(product.id)}">${title}</button></h3>
       <p class="product-material">${escapeHtml(materialOf(product))}</p>
-      <div class="product-card-bottom"><span>${escapeHtml(product.dimensions || 'Dimensions on request')}</span><a href="${source}" target="_blank" rel="noreferrer" aria-label="${ownOnly ? `Ask about ${title} on WhatsApp` : `View ${title} in our online shop`}">↗</a></div>
+      <p class="product-size">${escapeHtml(product.dimensions || 'Size on request')}</p>
+      ${addButton(product)}
     </article>`;
   }).join('');
   document.querySelector('#total-count').textContent = activeCategory ? allProducts.filter((product) => inCategory(product, activeCategory)).length : allProducts.length;
   status.textContent = `${visible.length} ${visible.length === 1 ? 'piece' : 'pieces'} shown.`;
   emptyState.hidden = visible.length > 0;
   grid.hidden = visible.length === 0;
+  syncAddButtons();
 }
 
 function list(items = []) {
@@ -266,7 +276,8 @@ function openProduct(id) {
     ${options ? `<p class="product-options"><strong>Options:</strong> ${escapeHtml(options)}</p>` : ''}
     <div class="detail-columns"><section><h3>Product features</h3>${list(features)}</section><section><h3>Where it belongs</h3>${list(uses)}</section></div>
     <p class="detail-note">Handmade pieces may have small variations in colour and finish. For exact measurements, current options and availability, please ask us.</p>
-    <div class="dialog-actions">${product.fromFolder && !product.source ? `<a class="button button-dark" href="${escapeHtml(enquiryLink(name))}" target="_blank" rel="noreferrer">Ask on WhatsApp <span>↗</span></a>` : `<a class="button button-dark" href="${escapeHtml(permalink)}" target="_blank" rel="noreferrer">View in our online shop <span>↗</span></a><a class="text-link" href="${escapeHtml(enquiryLink(name))}" target="_blank" rel="noreferrer">Ask on WhatsApp ↗</a>`}</div></div>`;
+    <div class="dialog-actions">${addButton(product)}<a class="text-link" href="${escapeHtml(enquiryLink(name))}" target="_blank" rel="noreferrer">Ask on WhatsApp ↗</a>${product.fromFolder && !product.source ? '' : `<a class="text-link" href="${escapeHtml(permalink)}" target="_blank" rel="noreferrer">View in our online shop ↗</a>`}</div></div>`;
+  syncAddButtons();
   dialog.showModal();
 }
 
@@ -277,13 +288,13 @@ document.querySelectorAll('.filter-chip').forEach((button) => button.addEventLis
   render();
 }));
 searchInput.addEventListener('input', render);
-document.querySelector('#reset-filters').addEventListener('click', () => {
-  activeFilter = 'All'; searchInput.value = '';
-  document.querySelector('.filter-chip.is-active')?.classList.remove('is-active');
-  document.querySelector('[data-filter="All"]').classList.add('is-active');
-  if (activeCategory) openCategory(null);
-  else render();
-});
+// Keep the search in the address, so a refresh or a shared link shows the same results.
+const saveSearch = () => {
+  window.history.replaceState(null, '', pageHref(page) + (searchInput.value.trim() ? `?q=${encodeURIComponent(searchInput.value.trim())}` : ''));
+  shownAddress = window.location.pathname + window.location.search;
+};
+searchInput.addEventListener('change', saveSearch);
+document.querySelector('#reset-filters').addEventListener('click', () => openPage(ALL));
 grid.addEventListener('click', (event) => {
   const target = event.target.closest('[data-open]');
   if (target) openProduct(target.dataset.open);
@@ -309,15 +320,13 @@ document.querySelector('#year').textContent = new Date().getFullYear();
 const menuBar = document.querySelector('#menu-bar');
 const menuInner = document.querySelector('#menu-inner');
 const menuToggle = document.querySelector('#menu-toggle');
-const pageTitle = document.title;
-const defaultHeading = ['#catalog-eyebrow', '#catalog-title', '#catalog-intro'].map((selector) => [selector, document.querySelector(selector).innerHTML]);
-const categoryHref = (category) => (category ? `./${category.slug}` : './#catalog');
+const pageHref = (slug) => `./${slug}`;
 
 function renderShare() {
   const box = document.querySelector('#category-share');
   box.hidden = !activeCategory;
   if (!activeCategory) return;
-  const url = new URL(categoryHref(activeCategory), window.location.href).href;
+  const url = new URL(pageHref(activeCategory.slug), window.location.href).href;
   document.querySelector('#share-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${activeCategory.name} from Ranakpur Handicraft: ${url}`)}`;
   const copy = document.querySelector('#copy-link');
   copy.textContent = 'Copy page link';
@@ -327,15 +336,15 @@ function renderShare() {
 function renderMenu() {
   const link = (category) => {
     const count = category ? allProducts.filter((product) => inCategory(product, category)).length : allProducts.length;
-    const current = activeCategory && category && activeCategory.slug === category.slug;
-    return `<a href="${categoryHref(category)}" data-category="${category ? escapeHtml(category.slug) : ''}"${current ? ' aria-current="page"' : ''}>${escapeHtml(category ? category.name : 'All Products')}<span class="menu-count">${count}</span></a>`;
+    const slug = category ? category.slug : ALL;
+    return `<a href="${pageHref(slug)}" data-page="${escapeHtml(slug)}"${page === slug ? ' aria-current="page"' : ''}>${escapeHtml(category ? category.name : 'All Products')}<span class="menu-count">${count}</span></a>`;
   };
   const more = categories.filter((category) => !category.inBar);
   const moreIsCurrent = Boolean(activeCategory) && !activeCategory.inBar;
   menuInner.innerHTML = link(null) + categories.filter((category) => category.inBar).map(link).join('')
     + (more.length ? `<div class="menu-more${moreIsCurrent ? ' has-current' : ''}"><button type="button" aria-expanded="false" aria-controls="menu-panel">More</button><div class="menu-panel" id="menu-panel" hidden>${more.map(link).join('')}</div></div>` : '')
-    + '<div class="menu-site-links"><a href="#wholesale">Wholesale enquiries</a><a href="#story">Our craft</a></div>';
-  document.querySelector('#menu-current').textContent = activeCategory ? activeCategory.name : '';
+    + '<div class="menu-site-links"><a href="./enquiry" data-page="enquiry">Wholesale enquiry</a><a href="./#story">Our craft</a></div>';
+  document.querySelector('#menu-current').textContent = activeCategory ? activeCategory.name : { [ALL]: 'All Products', [ENQUIRY]: 'Your enquiry' }[page] || '';
 }
 
 function renderTiles() {
@@ -347,7 +356,7 @@ function renderTiles() {
     const pick = items.find((product) => photoUrl(product) && !used.has(photoUrl(product))) || items[0];
     const image = photoUrl(pick);
     used.add(image);
-    return `<a class="category-tile" href="${categoryHref(category)}" data-category="${escapeHtml(category.slug)}"><span class="category-tile-image">${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy">` : ''}</span><strong>${escapeHtml(category.name)}</strong><small>${items.length} ${items.length === 1 ? 'product' : 'products'}</small></a>`;
+    return `<a class="category-tile" href="${pageHref(category.slug)}" data-page="${escapeHtml(category.slug)}"><span class="category-tile-image">${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy">` : ''}</span><strong>${escapeHtml(category.name)}</strong><small>${items.length} ${items.length === 1 ? 'product' : 'products'}</small></a>`;
   }).join('');
 }
 
@@ -359,42 +368,51 @@ function closeMenus() {
   menuInner.querySelector('.menu-more button')?.setAttribute('aria-expanded', 'false');
 }
 
-function showCategory() {
-  document.body.classList.toggle('category-view', Boolean(activeCategory));
-  defaultHeading.forEach(([selector, html]) => { document.querySelector(selector).innerHTML = html; });
-  if (activeCategory) {
-    document.querySelector('#catalog-eyebrow').textContent = 'Product category';
-    document.querySelector('#catalog-title').textContent = activeCategory.name;
-    document.querySelector('#catalog-intro').textContent = activeCategory.intro || '';
-  }
-  document.title = activeCategory ? `${activeCategory.name} — Ranakpur Handicraft` : pageTitle;
-  document.querySelector('#category-crumb').hidden = !activeCategory;
+function showPage() {
+  activeCategory = findCategory(page);
+  document.body.className = page === '' ? 'view-home' : page === ENQUIRY ? 'view-enquiry' : 'view-products';
+  document.querySelector('#catalog-title').textContent = activeCategory ? activeCategory.name : 'All products';
+  document.querySelector('#catalog-intro').textContent = activeCategory ? activeCategory.intro || '' : 'Every wooden and metal piece we currently make.';
+  document.querySelector('#crumb-all').hidden = !activeCategory;
+  document.title = page === '' ? HOME_TITLE : `${activeCategory ? activeCategory.name : page === ENQUIRY ? 'Your enquiry list' : 'All products'} — Ranakpur Handicraft`;
   // The Wood / Metal buttons add nothing inside the Wooden and Metal categories.
-  document.querySelector('.filters').hidden = /^(wooden|metal)-products$/.test(activeCategory?.slug || '');
-  searchInput.placeholder = activeCategory ? 'Search this category...' : 'Find a piece...';
+  document.querySelector('.filters').hidden = /^(wooden|metal)-products$/.test(page);
+  activeFilter = 'All';
+  document.querySelector('.filter-chip.is-active')?.classList.remove('is-active');
+  document.querySelector('[data-filter="All"]').classList.add('is-active');
+  searchInput.value = new URLSearchParams(window.location.search).get('q') || '';
+  searchInput.placeholder = activeCategory ? 'Search this category' : 'Search by name or SKU';
   renderShare();
   renderMenu();
   render();
+  renderEnquiry();
+  shownAddress = window.location.pathname + window.location.search;
 }
 
-function openCategory(category) {
-  activeCategory = category;
-  activeFilter = 'All';
-  searchInput.value = '';
-  document.querySelector('.filter-chip.is-active')?.classList.remove('is-active');
-  document.querySelector('[data-filter="All"]').classList.add('is-active');
-  window.history.pushState(null, '', categoryHref(category));
-  showCategory();
+function openPage(slug, query = '') {
+  page = slug;
+  window.history.pushState(null, '', pageHref(slug) + (query ? `?q=${encodeURIComponent(query)}` : ''));
+  if (dialog.open) dialog.close();
+  showPage();
   closeMenus();
-  if (category) window.scrollTo({ top: 0, behavior: 'instant' });
-  else document.querySelector('#catalog').scrollIntoView({ behavior: 'instant' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+document.querySelector('#home-search').addEventListener('submit', (event) => {
+  event.preventDefault();
+  openPage(ALL, event.target.elements.q.value.trim());
+});
 document.addEventListener('click', (event) => {
-  const link = event.target.closest('a[data-category]');
+  const link = event.target.closest('a[data-page]');
   if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault();
-    openCategory(categories.find((item) => item.slug === link.dataset.category) || null);
+    openPage(link.dataset.page);
+    return;
+  }
+  const add = event.target.closest('[data-add]');
+  if (add) {
+    if (inEnquiry(add.dataset.add)) openPage(ENQUIRY);
+    else addToEnquiry(add.dataset.add);
     return;
   }
   const moreButton = event.target.closest('.menu-more > button');
@@ -418,106 +436,147 @@ document.addEventListener('keydown', (event) => {
   focusTarget?.focus();
 });
 window.addEventListener('popstate', () => {
-  const next = categoryFromUrl();
-  if (next?.slug === activeCategory?.slug) return;
-  activeCategory = next;
-  showCategory();
+  if (shownAddress === window.location.pathname + window.location.search) return; // only the #section changed
+  page = pageFromUrl();
+  if (dialog.open) dialog.close();
+  showPage();
   closeMenus();
 });
-showCategory();
-renderTiles();
 
-const bulkLines = document.querySelector('#bulk-product-lines');
-const bulkForm = document.querySelector('#bulk-enquiry-form');
-const bulkStatus = document.querySelector('#bulk-form-status');
-const addBulkLineButton = document.querySelector('#add-bulk-line');
+// Enquiry list. Kept in this browser, so it survives moving between pages and coming back later.
+const ENQUIRY_KEY = 'ranakpur-enquiry';
+const ENQUIRY_LIMIT = 20;
+const enquiryLines = document.querySelector('#enquiry-lines');
+const enquirySelect = document.querySelector('#enquiry-select');
+const enquiryForm = document.querySelector('#bulk-enquiry-form');
+const enquiryStatus = document.querySelector('#bulk-form-status');
+const enquiryLive = document.querySelector('#enquiry-live');
+const readEnquiry = () => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(ENQUIRY_KEY));
+    return Array.isArray(saved) ? saved.filter((line) => line?.key && line.name) : [];
+  } catch (error) { return []; }
+};
+let enquiry = readEnquiry();
+const inEnquiry = (key) => enquiry.some((line) => line.key === key);
+const productByKey = (key) => allProducts.find((product) => slugOf(product) === key);
+const addButton = (product) => `<button class="button add-button" type="button" data-add="${escapeHtml(slugOf(product))}" data-name="${escapeHtml(product.name)}"></button>`;
 
-function addBulkProductLine(values = {}) {
-  if (bulkLines.children.length >= 20) {
-    bulkStatus.textContent = 'The enquiry supports up to 20 product lines.';
-    return;
-  }
-  const row = document.createElement('div');
-  row.className = 'bulk-product-line';
-  const select = document.createElement('select');
-  select.name = 'product';
-  select.required = true;
-  select.setAttribute('aria-label', 'Select a catalogue product');
-  const placeholder = document.createElement('option');
-  placeholder.value = '';
-  placeholder.textContent = 'Select a catalogue product';
-  select.append(placeholder);
-  allProducts.forEach((product) => {
-    const option = document.createElement('option');
-    option.value = String(product.id);
-    option.textContent = `${product.sku ? `${product.sku} · ` : ''}${cleanText(product.name)}`;
-    select.append(option);
+function saveEnquiry() {
+  try { window.localStorage.setItem(ENQUIRY_KEY, JSON.stringify(enquiry)); } catch (error) { /* private browsing: the list lasts until the tab closes */ }
+}
+
+function syncAddButtons() {
+  document.querySelectorAll('[data-add]').forEach((button) => {
+    const added = inEnquiry(button.dataset.add);
+    button.classList.toggle('is-added', added);
+    button.textContent = added ? 'Added ✓ View list' : 'Add to enquiry';
+    button.setAttribute('aria-label', added ? `${button.dataset.name} is in your enquiry list. View list` : `Add to enquiry: ${button.dataset.name}`);
   });
-  if (values.productId) select.value = values.productId;
-
-  const quantity = document.createElement('input');
-  quantity.type = 'number';
-  quantity.name = 'quantity';
-  quantity.min = '1';
-  quantity.step = '1';
-  quantity.required = true;
-  quantity.placeholder = 'Qty';
-  quantity.setAttribute('aria-label', 'Quantity');
-  quantity.value = values.quantity || '';
-
-  const notes = document.createElement('input');
-  notes.type = 'text';
-  notes.name = 'notes';
-  notes.maxLength = 200;
-  notes.placeholder = 'Size / finish / notes (optional)';
-  notes.setAttribute('aria-label', 'Requested size, finish or notes');
-  notes.value = values.notes || '';
-
-  const remove = document.createElement('button');
-  remove.type = 'button';
-  remove.className = 'remove-bulk-line';
-  remove.setAttribute('aria-label', 'Remove product line');
-  remove.textContent = '×';
-  remove.addEventListener('click', () => {
-    row.remove();
-    updateBulkLineControls();
-  });
-  row.append(select, quantity, notes, remove);
-  bulkLines.append(row);
-  updateBulkLineControls();
+  const float = document.querySelector('#enquiry-float');
+  float.hidden = !enquiry.length || page === ENQUIRY;
+  float.querySelector('b').textContent = enquiry.length;
 }
 
-function refreshBulkProductOptions() {
-  if (!bulkLines) return;
-  const savedLines = [...bulkLines.querySelectorAll('.bulk-product-line')].map((row) => ({
-    productId: row.querySelector('[name="product"]').value,
-    quantity: row.querySelector('[name="quantity"]').value,
-    notes: row.querySelector('[name="notes"]').value
-  }));
-  bulkLines.innerHTML = '';
-  const rows = Math.max(1, savedLines.length);
-  for (let index = 0; index < rows; index += 1) {
-    addBulkProductLine(savedLines[index] || {});
+function addToEnquiry(key) {
+  const product = productByKey(key);
+  if (!product || inEnquiry(key)) return false;
+  if (enquiry.length >= ENQUIRY_LIMIT) {
+    const message = `Your list already has ${ENQUIRY_LIMIT} products. Send it first, or remove one.`;
+    enquiryLive.textContent = message;
+    enquiryStatus.textContent = message;
+    document.querySelectorAll('[data-add]').forEach((button) => { if (button.dataset.add === key) button.textContent = `List full (${ENQUIRY_LIMIT})`; });
+    return false;
   }
-  updateBulkLineControls();
+  enquiry.push({ key, name: cleanText(product.name), sku: product.sku || '', image: photoUrl(product), quantity: '', notes: '' });
+  saveEnquiry();
+  syncAddButtons();
+  enquiryLive.textContent = `Added. ${enquiry.length} in your enquiry list.`;
+  return true;
 }
 
-function updateBulkLineControls() {
-  const count = bulkLines.children.length;
-  addBulkLineButton.disabled = count >= 20;
-  addBulkLineButton.textContent = count >= 20 ? '20 product lines added' : '＋ Add another product';
-  bulkStatus.textContent = `${count} of 20 product lines`;
+function renderEnquiry() {
+  syncAddButtons();
+  if (page !== ENQUIRY) return;
+  // Pick up any change to a product's name, SKU or photo since it was added.
+  enquiry.forEach((line) => {
+    const product = productByKey(line.key);
+    if (product) Object.assign(line, { name: cleanText(product.name), sku: product.sku || line.sku, image: photoUrl(product) || line.image });
+  });
+  enquiryLines.innerHTML = enquiry.map((line) => {
+    const product = productByKey(line.key);
+    const name = escapeHtml(line.name);
+    const size = product?.dimensions;
+    return `<li class="enquiry-line" data-key="${escapeHtml(line.key)}">
+      <span class="enquiry-photo">${line.image ? `<img src="${escapeHtml(line.image)}" alt="" loading="lazy">` : ''}</span>
+      <div class="enquiry-name"><button type="button" data-view="${escapeHtml(line.key)}">${name}</button><small>${line.sku ? `SKU ${escapeHtml(line.sku)}` : ''}${line.sku && size ? '<br>' : ''}${size ? `Size: ${escapeHtml(size)}` : ''}</small></div>
+      <label class="enquiry-qty">Quantity<input type="number" name="quantity" min="1" step="1" inputmode="numeric" required value="${escapeHtml(line.quantity)}" aria-label="Quantity of ${name}"></label>
+      <label class="enquiry-notes">Size, finish or notes<input type="text" name="notes" maxlength="200" placeholder="Optional" value="${escapeHtml(line.notes)}" aria-label="Size, finish or notes for ${name}"></label>
+      <button class="enquiry-remove" type="button" data-remove="${escapeHtml(line.key)}" aria-label="Remove ${name}">Remove</button>
+    </li>`;
+  }).join('');
+  document.querySelector('#enquiry-empty').hidden = enquiry.length > 0;
+  document.querySelector('#clear-enquiry').hidden = enquiry.length === 0;
+  document.querySelector('#enquiry-count').textContent = enquiry.length ? `(${enquiry.length} of up to ${ENQUIRY_LIMIT})` : '';
+  enquiryForm.querySelector('[type="submit"]').disabled = enquiry.length === 0;
+  const chosen = enquirySelect.value;
+  enquirySelect.innerHTML = '<option value="">Choose a product</option>' + allProducts.filter((product) => !inEnquiry(slugOf(product)))
+    .map((product) => `<option value="${escapeHtml(slugOf(product))}">${escapeHtml(`${cleanText(product.name)}${product.sku ? ` (${product.sku})` : ''}`)}</option>`).join('');
+  enquirySelect.value = chosen;
+  if (enquirySelect.selectedIndex < 0) enquirySelect.value = '';
 }
 
-addBulkLineButton.addEventListener('click', addBulkProductLine);
-bulkForm.addEventListener('submit', (event) => {
+// New product data arrived. Redraw the list, but keep the cursor where it was.
+function refreshEnquiry() {
+  const active = document.activeElement;
+  const key = active?.closest?.('.enquiry-line')?.dataset.key;
+  renderEnquiry();
+  if (key && active.name) enquiryLines.querySelector(`[data-key="${CSS.escape(key)}"] [name="${active.name}"]`)?.focus({ preventScroll: true });
+}
+
+enquiryLines.addEventListener('input', (event) => {
+  const line = enquiry.find((item) => item.key === event.target.closest('.enquiry-line')?.dataset.key);
+  if (!line) return;
+  line[event.target.name] = event.target.value;
+  saveEnquiry();
+});
+enquiryLines.addEventListener('click', (event) => {
+  const view = event.target.closest('[data-view]');
+  if (view) openProduct(productByKey(view.dataset.view)?.id);
+  const remove = event.target.closest('[data-remove]');
+  if (!remove) return;
+  enquiry = enquiry.filter((line) => line.key !== remove.dataset.remove);
+  saveEnquiry();
+  renderEnquiry();
+  enquiryStatus.textContent = '';
+  enquiryLive.textContent = `Removed. ${enquiry.length} in your enquiry list.`;
+  (enquiryLines.querySelector('[data-remove]') || enquirySelect).focus({ preventScroll: true });
+});
+document.querySelector('#enquiry-add').addEventListener('click', () => {
+  const key = enquirySelect.value;
+  if (!key) { enquirySelect.focus(); return; }
+  if (!addToEnquiry(key)) return;
+  renderEnquiry();
+  enquiryLines.lastElementChild.querySelector('[name="quantity"]').focus();
+});
+document.querySelector('#clear-enquiry').addEventListener('click', () => {
+  if (!window.confirm('Remove all products from your enquiry list?')) return;
+  enquiry = [];
+  saveEnquiry();
+  renderEnquiry();
+  enquiryStatus.textContent = '';
+});
+// Keep two open tabs in step.
+window.addEventListener('storage', (event) => {
+  if (event.key !== ENQUIRY_KEY) return;
+  enquiry = readEnquiry();
+  renderEnquiry();
+});
+enquiryForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  const formData = new FormData(bulkForm);
-  const rows = [...bulkLines.querySelectorAll('.bulk-product-line')].map((row, index) => {
-    const productId = row.querySelector('[name="product"]').value;
-    const product = allProducts.find((item) => String(item.id) === productId);
-    return `${index + 1}. ${product?.sku ? `SKU ${product.sku} — ` : ''}${cleanText(product?.name || 'Product')} | Qty: ${row.querySelector('[name="quantity"]').value}${row.querySelector('[name="notes"]').value.trim() ? ` | Request: ${row.querySelector('[name="notes"]').value.trim()}` : ''}`;
-  });
+  if (!enquiry.length) return;
+  const formData = new FormData(enquiryForm);
+  const rows = enquiry.map((line, index) => `${index + 1}. ${line.sku ? `SKU ${line.sku} — ` : ''}${line.name} | Qty: ${line.quantity}${line.notes.trim() ? ` | Request: ${line.notes.trim()}` : ''}`);
   const message = [
     'Hello Ranakpur Handicraft, I would like a wholesale / multi-product quotation.',
     `Name: ${formData.get('buyerName')}`,
@@ -530,10 +589,12 @@ bulkForm.addEventListener('submit', (event) => {
     'Please confirm wholesale pricing, specifications and the achievable production/dispatch schedule for this mix.'
   ].join('\n');
   window.open(`https://wa.me/919166871978?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
-  bulkStatus.textContent = 'WhatsApp opened with your itemised enquiry. Review it there and press Send.';
+  enquiryStatus.textContent = 'WhatsApp opened with your enquiry. Review it there and press Send. Your list stays here until you clear it.';
 });
 
-addBulkProductLine();
+if (['#catalog', '#wholesale'].includes(window.location.hash) && page) window.history.replaceState(null, '', pageHref(page));
+showPage();
+renderTiles();
 
 // Products kept in the products/ folder come first. One whose "link" points to a
 // shop product replaces that shop entry, so it is never listed twice.
@@ -545,7 +606,7 @@ function showProducts() {
   renderMenu();
   renderTiles();
   render();
-  refreshBulkProductOptions();
+  refreshEnquiry();
 }
 
 async function loadFolderProducts() {

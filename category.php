@@ -4,14 +4,23 @@
   It serves index.html with that category's title, description and picture, so
   a shared link shows the right preview on WhatsApp, email and social media.
   The categories are read from categories.js, so there is nothing to edit here.
+  /all-products and /enquiry are served the same way.
 */
 $slug = $_GET['category'] ?? '';
 $slug = is_string($slug) ? $slug : '';
 $html = file_get_contents(__DIR__ . '/index.html');
 $js = file_get_contents(__DIR__ . '/categories.js');
 
+$pages = [
+    'all-products' => ['name' => 'All products', 'intro' => 'Every wooden and metal handicraft in the Ranakpur Handicraft catalogue, with sizes, materials and SKUs.'],
+    'enquiry' => ['name' => 'Your enquiry list', 'intro' => 'Send one wholesale enquiry for several products. Minimum order ₹10,000 within India, ₹50,000 international.'],
+];
 $category = null;
-foreach (preg_split('/(?=\bslug:\s*\')/', $js) as $position => $block) {
+$position = 0;
+if (isset($pages[$slug])) {
+    $category = $pages[$slug] + ['store' => [], 'words' => [], 'add' => [], 'remove' => []];
+}
+foreach ($category ? [] : preg_split('/(?=\bslug:\s*\')/', $js) as $position => $block) {
     if ($slug === '' || !preg_match('/^slug:\s*\'' . preg_quote($slug, '/') . '\',\s*name:\s*\'([^\']+)\'/', $block, $m)) continue;
     $quoted = function ($key) use ($block) {
         if (!preg_match('/\b' . $key . ':\s*\[(.*?)\]/s', $block, $list)) return [];
@@ -45,7 +54,7 @@ foreach (is_array($products) ? $products : [] as $product) {
     $id = $product['slug'] ?? '';
     if ($src === '' || in_array($id, $category['remove'], true)) continue;
     $names = array_map(function ($c) { return html_entity_decode($c['name'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'); }, $product['categories'] ?? []);
-    $match = in_array($id, $category['add'], true) || array_intersect($names, $category['store']);
+    $match = isset($pages[$slug]) || in_array($id, $category['add'], true) || array_intersect($names, $category['store']);
     foreach ($category['words'] as $word) {
         if (stripos($product['name'] ?? '', $word) !== false) $match = true;
     }
@@ -78,4 +87,6 @@ $html = preg_replace_callback('/<title>.*?<\/title>/s', function () use ($esc, $
 $html = preg_replace_callback('/<meta name="description" content="[^"]*">/', function () use ($esc, $category) {
     return '<meta name="description" content="' . $esc($category['intro']) . '">';
 }, $html, 1);
+// Start on the right page view, so the home page never flashes first.
+$html = str_replace('<body class="view-home">', '<body class="' . ($slug === 'enquiry' ? 'view-enquiry' : 'view-products') . '">', $html);
 echo $html;

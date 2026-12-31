@@ -5,7 +5,7 @@
   built from this list. A product can appear in as many categories as you like.
 
   For each category:
-    slug       Used in the link, e.g. ?category=wall-statements. No spaces.
+    slug       Used in the link, e.g. /wall-statements. No spaces.
     name       Shown in the menu.
     intro      One line shown at the top of the category page.
     inBar      true = shown directly in the menu bar. false = under "More".

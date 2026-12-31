@@ -10,20 +10,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=2">
-  <link rel="stylesheet" href="menu.css?v=2">
+  <link rel="stylesheet" href="menu.css?v=3">
+  <link rel="stylesheet" href="pages.css?v=1">
   <script src="custom-products.js?v=2" defer></script>
   <script src="categories.js?v=2" defer></script>
-  <script src="catalog.js?v=10" defer></script>
+  <script src="catalog.js?v=11" defer></script>
 </head>
-<body>
+<body class="view-home">
   <div class="announcement">Handcrafted in India · Thoughtful details, made to be kept <span>✳</span></div>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="Ranakpur Handicraft home">
+    <a class="brand" href="./" data-page="" aria-label="Ranakpur Handicraft home">
       <img src="https://ranakpurhandicraft.com/wp-content/uploads/2025/11/cropped-Untitled-design-2.png" alt="Ranakpur Handicraft" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
       <span class="brand-fallback"><strong>RANAKPUR</strong><small>HANDICRAFT</small></span>
     </a>
     <nav class="main-nav" aria-label="Main navigation">
-      <a href="#catalog">Explore collection</a><a href="#story">Our craft</a><a href="#wholesale">Wholesale enquiries</a>
+      <a href="./all-products" data-page="all-products">All products</a><a href="./#story">Our craft</a><a href="./enquiry" data-page="enquiry">Wholesale enquiry</a>
     </nav>
     <a class="header-cta" href="https://wa.me/919166871978?text=Hi%2C%20I%27d%20like%20to%20explore%20Ranakpur%20Handicraft%20products" target="_blank" rel="noreferrer">Talk to us <span>↗</span></a>
   </header>
@@ -34,23 +35,16 @@
   <main id="top">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span></span> A little Rajasthan, wherever you call home</p>
-        <h1>Objects with a story.<br><em>Crafted to stay.</em></h1>
-        <p class="hero-description">Discover expressive woodwork, sculptural metal and meaningful details shaped by the spirit of Indian craft.</p>
-        <div class="hero-actions"><a class="button button-dark" href="#catalog">Explore the collection <span>↓</span></a><a class="text-link" href="https://ranakpurhandicraft.com/" target="_blank" rel="noreferrer">Shop online <span>↗</span></a></div>
-        <div class="hero-note"><span class="note-mark">✳</span><span><strong>Made with character</strong><br>Handcrafted pieces; small variations make each one its own.</span></div>
+        <p class="eyebrow"><span></span> Ranakpur Handicraft product catalogue</p>
+        <h1>Wooden and metal handicrafts, <em>made in Jodhpur.</em></h1>
+        <p class="hero-description">Made by our craftspeople since 1996. Choose a category, add the pieces you like to one enquiry list, and we’ll reply with wholesale prices.</p>
+        <form class="home-search" id="home-search" action="./all-products" role="search"><input name="q" type="search" placeholder="Product name or SKU" aria-label="Search all products"><button class="button button-dark" type="submit">Search</button></form>
+        <div class="hero-actions"><a class="text-link" href="./all-products" data-page="all-products">See all products</a><a class="text-link" href="./enquiry" data-page="enquiry">Send a wholesale enquiry</a></div>
       </div>
-      <div class="hero-art" aria-label="Selected Ranakpur Handicraft pieces">
+      <div class="hero-art">
         <div class="art-backdrop"></div>
         <img class="hero-main-image" src="https://ranakpurhandicraft.com/wp-content/uploads/2025/11/peacock-sinhasan-diety-small-medium-and-Big-2.jpg" alt="Colourful peacock design wooden deity sinhasan" onerror="this.src='https://ranakpurhandicraft.com/wp-content/uploads/2025/11/wooden-sinhasan-diety-big-and-small-1.jpg'">
-        <div class="hero-stamp"><span>ROOTED IN</span><strong>Rajasthan</strong><span>MADE BY HAND</span></div>
-        <div class="art-caption"><span>01 / 03</span><span>Heritage, reimagined</span></div>
       </div>
-      <div class="hero-index">01 <i></i> 03</div>
-    </section>
-
-    <section class="trust-strip" aria-label="Collection highlights">
-      <span>WOODEN HANDICRAFTS</span><b>✳</b><span>METAL ART & DÉCOR</span><b>✳</b><span>DEVOTIONAL PIECES</span><b>✳</b><span>THOUGHTFUL GIFTS</span>
     </section>
 
     <section class="category-section" id="categories">
@@ -58,42 +52,42 @@
       <div class="category-tiles" id="category-tiles"></div>
     </section>
 
-    <section class="wholesale-section" id="wholesale">
+    <section class="wholesale-section" id="enquiry">
       <div class="wholesale-heading">
-        <p class="eyebrow">Wholesale · Retailers · Gifting</p>
-        <h2>One clear brief.<br><em>Up to 20 pieces to quote.</em></h2>
-        <p class="wholesale-intro">Browse our current range of wooden and metal handicrafts, then send a single itemised enquiry for the products and quantities you need.</p>
+        <p class="category-crumb"><a href="./" data-page="">Catalogue home</a></p>
+        <h1>Your enquiry list</h1>
+        <p class="wholesale-intro">Enter the quantity you need for each product, add your details, and send it to us on WhatsApp. We’ll reply with wholesale prices and dispatch time. Minimum order: ₹10,000 within India, ₹50,000 international.</p>
       </div>
+      <form class="bulk-builder" id="bulk-enquiry-form">
+        <div class="enquiry-head"><h2>Products <span id="enquiry-count"></span></h2><button class="text-link" id="clear-enquiry" type="button">Clear list</button></div>
+        <div class="enquiry-empty" id="enquiry-empty"><p>Your list is empty. Open a category and press “Add to enquiry” on the products you want.</p><a class="button button-dark" href="./all-products" data-page="all-products">Browse products</a></div>
+        <ul class="enquiry-lines" id="enquiry-lines"></ul>
+        <div class="enquiry-add"><label for="enquiry-select">Add a product by name or SKU</label><div><select id="enquiry-select"></select><button class="button button-outline" id="enquiry-add" type="button">Add</button></div></div>
+        <h2>Your details</h2>
+        <div class="bulk-buyer-fields">
+          <label>Your name<input name="buyerName" autocomplete="name" required placeholder="Name"></label>
+          <label>Business / store<input name="business" autocomplete="organization" placeholder="Company or store"></label>
+          <label>Email or phone<input name="contact" autocomplete="email" required placeholder="How should we reply?"></label>
+          <label>Delivery destination<input name="destination" autocomplete="country-name" required placeholder="City, country"></label>
+          <label>Required by (if applicable)<input name="requiredBy" placeholder="Date or timeframe"></label>
+          <label>Approximate order value<select name="orderBand"><option>Not sure yet</option><option>₹10,000 to ₹25,000</option><option>₹25,000 to ₹50,000</option><option>₹50,000 to ₹1 lakh</option><option>Above ₹1 lakh</option></select></label>
+        </div>
+        <div class="bulk-form-actions"><button class="button button-dark" type="submit">Send enquiry on WhatsApp <span>↗</span></button><a class="text-link" href="./all-products" data-page="all-products">Keep browsing</a></div>
+        <p class="bulk-privacy-note">This opens WhatsApp with your list written out. Nothing is sent until you press Send there.</p>
+        <p class="bulk-form-status" id="bulk-form-status" role="status"></p>
+      </form>
       <div class="wholesale-answer-grid">
         <article class="wholesale-answer"><span>01 / RANGE</span><h3>What we manufacture</h3><p>Our handcrafted range includes wooden and metal home décor, wall art, clocks, figurines, deity sinhasans and jhulas, t-light holders, coasters, trays, storage boxes and gifting pieces. See the live catalogue for the current assortment.</p></article>
         <article class="wholesale-answer"><span>02 / SPECIFICATIONS</span><h3>SKU · size · material · finish</h3><p>Open any catalogue item for its SKU, dimensions, material and finish. If a detail is missing or you need a specific colour/size, include it in the enquiry and we’ll confirm for that item.</p></article>
         <article class="wholesale-answer"><span>03 / COMMERCIALS</span><h3>Minimum order</h3><p>₹10,000 per order within India and ₹50,000 for international orders. You can mix products to reach the minimum. Send your list and we’ll reply with wholesale prices.</p></article>
         <article class="wholesale-answer"><span>04 / FULFILMENT</span><h3>Production & dispatch</h3><p>Lead time depends on the products, quantity, stock, finish/customisation and destination. Tell us your total quantities and required-by date; we’ll confirm the available production and dispatch schedule before you commit.</p></article>
       </div>
-      <div class="bulk-builder">
-        <div class="bulk-builder-heading"><div><p class="eyebrow">A single enquiry for multiple products</p><h3>Build your product list</h3></div><p>Add up to 20 catalogue items with the quantity and requested size/finish for each.</p></div>
-        <form id="bulk-enquiry-form">
-          <div class="bulk-buyer-fields">
-            <label>Your name<input name="buyerName" autocomplete="name" required placeholder="Name"></label>
-            <label>Business / store<input name="business" autocomplete="organization" placeholder="Company or store"></label>
-            <label>Email or phone<input name="contact" autocomplete="email" required placeholder="How should we reply?"></label>
-            <label>Delivery destination<input name="destination" autocomplete="country-name" required placeholder="City, country"></label>
-            <label>Required by (if applicable)<input name="requiredBy" placeholder="Date or timeframe"></label>
-            <label>Approximate order value<select name="orderBand"><option>Not sure yet</option><option>₹10,000 to ₹25,000</option><option>₹25,000 to ₹50,000</option><option>₹50,000 to ₹1 lakh</option><option>Above ₹1 lakh</option></select></label>
-          </div>
-          <div class="bulk-lines-heading"><span>PRODUCTS <small>(up to 20)</small></span><span>QUANTITY</span><span>SIZE / FINISH / NOTES</span><span></span></div>
-          <div id="bulk-product-lines" class="bulk-product-lines"></div>
-          <div class="bulk-form-actions"><button class="button button-outline" id="add-bulk-line" type="button">＋ Add another product</button><button class="button button-dark" type="submit">Send itemised enquiry <span>↗</span></button></div>
-          <p class="bulk-privacy-note">This opens WhatsApp with your enquiry text ready to review and send. Minimum order: ₹10,000 within India, ₹50,000 international. We’ll confirm wholesale prices and dispatch time for your list.</p>
-          <p class="bulk-form-status" id="bulk-form-status" aria-live="polite"></p>
-        </form>
-      </div>
     </section>
 
     <section class="catalog-section" id="catalog">
       <div class="section-heading">
-        <div><p class="category-crumb" id="category-crumb" hidden><a href="./">Catalogue home</a></p><p class="eyebrow" id="catalog-eyebrow">Find your kind of craft</p><h2 id="catalog-title">Collected with care<span>.</span></h2></div>
-        <p id="catalog-intro">Little details, timeless forms and everyday objects with a distinctly Indian point of view.</p>
+        <div><p class="category-crumb"><a href="./" data-page="">Catalogue home</a><span id="crumb-all"> / <a href="./all-products" data-page="all-products">All products</a></span></p><h1 id="catalog-title">All products</h1></div>
+        <p id="catalog-intro"></p>
       </div>
       <div class="category-share" id="category-share" hidden><a id="share-whatsapp" href="https://wa.me/" target="_blank" rel="noreferrer">Share this page on WhatsApp ↗</a><button id="copy-link" type="button">Copy page link</button></div>
       <div class="toolbar">
@@ -104,8 +98,8 @@
         </div>
         <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a piece..." aria-label="Search products"></label>
       </div>
-      <div class="catalog-status" id="catalog-status" aria-live="polite">A curated selection from the Ranakpur Handicraft catalogue.</div>
-      <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      <div class="catalog-status" id="catalog-status" aria-live="polite"></div>
+      <div class="product-grid" id="product-grid"></div>
       <div class="empty-state" id="empty-state" hidden><span>✳</span><h3>No pieces found</h3><p>Try another search, or look through the full range.</p><button class="text-link" id="reset-filters" type="button">Show all pieces ↗</button></div>
       <div class="catalog-bottom"><a href="https://ranakpurhandicraft.com/shop-2/" target="_blank" rel="noreferrer" class="button button-outline">Visit our online shop <span>↗</span></a><p>Single pieces can be bought in our online shop.</p></div>
     </section>
@@ -117,11 +111,14 @@
 
     <section class="enquiry-section" id="contact">
       <div><p class="eyebrow">For stores, studios & celebrations</p><h2>Looking for something<br><em>in a little more quantity?</em></h2></div>
-      <div class="enquiry-action"><p>Ask about bulk orders, gifting and product details. We’ll help you find the right pieces for your project.</p><a class="button button-light" href="https://wa.me/919166871978?text=Hi%2C%20I%27m%20interested%20in%20a%20bulk%20or%20gifting%20enquiry." target="_blank" rel="noreferrer">Start a conversation <span>↗</span></a></div>
+      <div class="enquiry-action"><p>Add products to one enquiry list with the quantities you need. Minimum order: ₹10,000 within India, ₹50,000 international.</p><a class="button button-light" href="./enquiry" data-page="enquiry">Open enquiry list</a><a class="text-link" href="https://wa.me/919166871978?text=Hi%2C%20I%27m%20interested%20in%20a%20bulk%20or%20gifting%20enquiry." target="_blank" rel="noreferrer">Ask on WhatsApp <span>↗</span></a></div>
       <span class="enquiry-flower" aria-hidden="true">✳</span>
     </section>
   </main>
-  <footer class="site-footer"><a class="footer-brand" href="#top">RANAKPUR <span>HANDICRAFT</span></a><p>Thoughtful craft, inspired by Rajasthan.</p><div class="footer-links"><a href="https://ranakpurhandicraft.com/" target="_blank" rel="noreferrer">Online shop</a><a href="https://www.instagram.com/ranakpurhandicraft/" target="_blank" rel="noreferrer">Instagram</a><a href="#top">Back to top ↑</a></div><small>© <span id="year"></span> Ranakpur Handicraft</small></footer>
+  <footer class="site-footer"><a class="footer-brand" href="./" data-page="">RANAKPUR <span>HANDICRAFT</span></a><p>Thoughtful craft, inspired by Rajasthan.</p><div class="footer-links"><a href="https://ranakpurhandicraft.com/" target="_blank" rel="noreferrer">Online shop</a><a href="https://www.instagram.com/ranakpurhandicraft/" target="_blank" rel="noreferrer">Instagram</a><a href="#top">Back to top ↑</a></div><small>© <span id="year"></span> Ranakpur Handicraft</small></footer>
+
+  <a class="enquiry-float" id="enquiry-float" href="./enquiry" data-page="enquiry" hidden>Enquiry list <b></b></a>
+  <p class="visually-hidden" id="enquiry-live" aria-live="polite"></p>
 
   <dialog class="product-dialog" id="product-dialog" aria-labelledby="dialog-title">
     <button class="dialog-close" type="button" aria-label="Close product details">×</button>

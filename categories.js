@@ -25,7 +25,7 @@ window.CATALOGUE_CATEGORIES = [
     intro: 'Carved and hand-painted wooden décor, furniture, storage and pooja pieces.',
     storeCategories: ['Wooden Handicrafts'],
     nameWords: ['wooden'],
-    add: ['peacock-design-deity-sinhasan', 'elephant-tea-light-holder'],
+    add: ['peacock-design-deity-sinhasan', 'elephant-tea-light-holder', 'rajasthani-musician-figurine-set-set-of-3'],
     remove: []
   },
   {

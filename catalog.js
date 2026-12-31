@@ -112,7 +112,7 @@ const searchInput = document.querySelector('#search');
 const status = document.querySelector('#catalog-status');
 const emptyState = document.querySelector('#empty-state');
 const dialog = document.querySelector('#product-dialog');
-let allProducts = [...products, ...customProducts];
+let allProducts = [];
 let activeFilter = 'All';
 
 // Pages: '' is the home page, 'all-products' the full range, 'enquiry' the enquiry
@@ -180,9 +180,19 @@ const categoryFor = (product) => {
   if (/wood/.test(text)) return 'Wood';
   return product.category || 'Decor';
 };
-const slugOf = (product) => (product.source || product.permalink || '').match(/\/product\/([^/]+)/)?.[1] || String(product.id);
+const shopSlug = (product) => (product.source || product.permalink || '').match(/\/product\/([^/]+)/)?.[1] || String(product.id);
+// One shop product can be shown as several (see SHOP_PRODUCT_CHANGES), each with its own key.
+const slugOf = (product) => product.key || shopSlug(product);
+const withChanges = (product) => {
+  const changes = window.SHOP_PRODUCT_CHANGES?.[shopSlug(product)];
+  if (!changes) return [product];
+  return changes.map(({ photos = [], ...change }) => {
+    const chosen = photos.map((part) => galleryImages(product).find((image) => new RegExp(`${part}(?!\\d)`).test(image.src))).filter(Boolean);
+    return { ...product, ...change, id: change.key || product.id, images: chosen.length ? chosen : product.images, image: chosen[0]?.src || product.image };
+  });
+};
 const inCategory = (product, category) => {
-  const slug = slugOf(product);
+  const slug = shopSlug(product);
   if ((category.remove || []).includes(slug)) return false;
   if ((category.add || []).includes(slug)) return true;
   // Products added in custom-products.js can name their categories directly.
@@ -211,6 +221,8 @@ const galleryImages = (product) => {
 };
 const materialOf = (product) => product.material || (/wood/i.test(product.name || '') && /metal/i.test(product.name || '') ? 'Wood & metal' : /metal/i.test(product.name || '') ? 'Metal' : /wood/i.test(product.name || '') ? 'Wood' : isMaterial(product, 'Wood') ? 'Wood' : isMaterial(product, 'Metal') ? 'Metal' : 'Ask us');
 const finishOf = (product) => product.finish || product.attributes?.filter((attribute) => /finish|colour|color/i.test(attribute.name)).map((attribute) => attribute.terms?.map((term) => term.name).join(', ')).filter(Boolean).join(', ') || 'Ask us';
+
+allProducts = [...products.flatMap(withChanges), ...customProducts];
 
 const enquiryLink = (name) => `https://wa.me/919166871978?text=${encodeURIComponent(`Hi, please share details for ${name}`)}`;
 
@@ -602,8 +614,8 @@ renderTiles();
 let shopProducts = allProducts;
 let folderProducts = [];
 function showProducts() {
-  const replaced = new Set(folderProducts.filter((product) => product.source).map(slugOf));
-  allProducts = [...folderProducts, ...shopProducts.filter((product) => !replaced.has(slugOf(product)))];
+  const replaced = new Set(folderProducts.filter((product) => product.source).map(shopSlug));
+  allProducts = [...folderProducts, ...shopProducts.filter((product) => !replaced.has(shopSlug(product)))];
   renderMenu();
   renderTiles();
   render();
@@ -674,7 +686,7 @@ async function loadLiveCatalogue() {
       const sourceSlug = product.source?.match(/\/product\/([^/]+)/)?.[1];
       return !sourceSlug || !liveSlugs.has(sourceSlug);
     });
-    shopProducts = [...live, ...localOnly];
+    shopProducts = [...live.flatMap(withChanges), ...localOnly];
     showProducts();
   } catch (error) {
     console.info('Showing curated catalogue because the live shop API could not be reached.', error);

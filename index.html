@@ -11,10 +11,11 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=2">
   <link rel="stylesheet" href="menu.css?v=4">
-  <link rel="stylesheet" href="pages.css?v=1">
+  <link rel="stylesheet" href="pages.css?v=2">
   <script src="custom-products.js?v=4" defer></script>
   <script src="categories.js?v=6" defer></script>
-  <script src="catalog.js?v=15" defer></script>
+  <script src="subcategories.js?v=1" defer></script>
+  <script src="catalog.js?v=16" defer></script>
 </head>
 <body class="view-home">
   <div class="announcement">Handcrafted in India · Thoughtful details, made to be kept <span>✳</span></div>
@@ -98,6 +99,7 @@
         </div>
         <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a piece..." aria-label="Search products"></label>
       </div>
+      <div class="type-chips" id="type-chips" role="group" aria-label="Sub-categories" hidden></div>
       <div class="catalog-status" id="catalog-status" aria-live="polite"></div>
       <div class="product-grid" id="product-grid"></div>
       <div class="empty-state" id="empty-state" hidden><span>✳</span><h3>No pieces found</h3><p>Try another search, or look through the full range.</p><button class="text-link" id="reset-filters" type="button">Show all pieces ↗</button></div>

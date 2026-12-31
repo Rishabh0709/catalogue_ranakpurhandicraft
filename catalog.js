@@ -114,6 +114,17 @@ const emptyState = document.querySelector('#empty-state');
 const dialog = document.querySelector('#product-dialog');
 let allProducts = [];
 let activeFilter = 'All';
+let activeType = ''; // the sub-category button chosen on a category page
+const typeChips = document.querySelector('#type-chips');
+const typeRules = [...(window.PRODUCT_TYPES || [])].sort((a, b) => a.rank - b.rank);
+const typeOf = (product) => product.type || typeRules.find((rule) => rule.words.test(cleanText(product.name)))?.slug || '';
+// The page's own address, keeping the search words and the chosen sub-category.
+const currentAddress = () => {
+  const query = new URLSearchParams();
+  if (searchInput.value.trim()) query.set('q', searchInput.value.trim());
+  if (activeType) query.set('type', activeType);
+  return pageHref(page) + (String(query) ? `?${query}` : '');
+};
 
 // Pages: '' is the home page, 'all-products' the full range, 'enquiry' the enquiry
 // list, and every category in categories.js has its own (/wall-statements).
@@ -229,7 +240,10 @@ const enquiryLink = (name) => `https://wa.me/919166871978?text=${encodeURICompon
 function render() {
   if (page === '' || page === ENQUIRY) return; // no product grid on these pages
   const words = searchText(searchInput.value).split(/[^a-z0-9]+/).filter(Boolean).map((word) => (word.length > 3 ? word.replace(/s$/, '') : word));
+  const inPage = allProducts.filter((product) => (!activeCategory || inCategory(product, activeCategory)) && (activeFilter === 'All' || isMaterial(product, activeFilter)));
+  renderTypes(inPage);
   const visible = allProducts.filter((product) => {
+    if (activeType && typeOf(product) !== activeType) return false;
     const category = categoryFor(product);
     const matchesCategory = (!activeCategory || inCategory(product, activeCategory)) && (activeFilter === 'All' || isMaterial(product, activeFilter));
     const searchable = searchText(`${product.name} ${product.sku || ''} ${product.description || ''} ${category} ${(product.tags || []).join(' ')} ${product.material || ''}`);
@@ -257,6 +271,25 @@ function render() {
   grid.hidden = visible.length === 0;
   syncAddButtons();
 }
+
+function renderTypes(items) {
+  const counts = items.reduce((all, product) => ({ ...all, [typeOf(product)]: (all[typeOf(product)] || 0) + 1 }), {});
+  const types = (window.PRODUCT_TYPES || []).filter((type) => counts[type.slug]);
+  // Buttons only help where there is something to narrow down.
+  const useful = types.length > 1 && items.length > 12;
+  const chip = (slug, name, count) => `<button class="type-chip${slug === activeType ? ' is-active' : ''}" type="button" data-type="${slug}" aria-pressed="${slug === activeType}">${escapeHtml(name)} <span>${count}</span></button>`;
+  typeChips.hidden = !useful;
+  typeChips.innerHTML = useful ? chip('', 'Everything', items.length) + types.map((type) => chip(type.slug, type.name, counts[type.slug])).join('') : '';
+}
+typeChips.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-type]');
+  if (!button) return;
+  activeType = button.dataset.type;
+  window.history.replaceState(null, '', currentAddress());
+  shownAddress = window.location.pathname + window.location.search;
+  render();
+  typeChips.querySelector('.is-active')?.focus({ preventScroll: true });
+});
 
 function list(items = []) {
   if (!items?.length) return '<p class="not-listed">Ask us for details.</p>';
@@ -297,12 +330,13 @@ document.querySelectorAll('.filter-chip').forEach((button) => button.addEventLis
   document.querySelector('.filter-chip.is-active')?.classList.remove('is-active');
   button.classList.add('is-active');
   activeFilter = button.dataset.filter;
+  activeType = ''; // the sub-categories differ between wood and metal
   render();
 }));
 searchInput.addEventListener('input', render);
 // Keep the search in the address, so a refresh or a shared link shows the same results.
 const saveSearch = () => {
-  window.history.replaceState(null, '', pageHref(page) + (searchInput.value.trim() ? `?q=${encodeURIComponent(searchInput.value.trim())}` : ''));
+  window.history.replaceState(null, '', currentAddress());
   shownAddress = window.location.pathname + window.location.search;
 };
 searchInput.addEventListener('change', saveSearch);
@@ -394,6 +428,7 @@ function showPage() {
   document.querySelector('.filter-chip.is-active')?.classList.remove('is-active');
   document.querySelector('[data-filter="All"]').classList.add('is-active');
   searchInput.value = new URLSearchParams(window.location.search).get('q') || '';
+  activeType = new URLSearchParams(window.location.search).get('type') || '';
   searchInput.placeholder = activeCategory ? 'Search this category' : 'Search by name or SKU';
   renderShare();
   renderMenu();

@@ -107,3 +107,13 @@
 .enquiry-float{right:16px;bottom:16px}
 .view-enquiry .bulk-form-actions{align-items:center}
 .site-footer{padding-bottom:84px}}
+
+/* Sub-category buttons on category pages */
+.type-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.type-chips[hidden]{display:none}
+.type-chip{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid #d9d2c3;border-radius:999px;padding:9px 16px;cursor:pointer;white-space:nowrap}
+.type-chip span{color:var(--orange);margin-left:4px}
+.type-chip:hover{border-color:var(--ink)}
+.type-chip.is-active{background:var(--ink);border-color:var(--ink);color:#fff}
+.type-chip.is-active span{color:#fff}
+@media(max-width:650px){.type-chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding:0 18px 6px;scrollbar-width:none}}

@@ -49,10 +49,10 @@ window.SHOP_PRODUCT_CHANGES = {
   // The elephant and cup designs have their own folders in products/.
   'handcrafted-wooden-tea-coasters-with-elephant-cup-camel-designs': [
     {
-      name: 'Camel-Shaped Wooden Coaster Set',
-      description: 'Round wooden coasters with a camel-shaped stand. The stand and coasters are hand-painted, and the coasters come in different colours, each with its own painted pattern.',
+      name: 'Camel-Shaped Wooden Coaster Set – Set of 4',
+      description: 'Set of 4 round wooden coasters with one camel-shaped stand. The stand and coasters are hand-painted, and the coasters come in different colours, each with its own painted pattern.',
       dimensions: '2.5″W × 6″L × 6″H',
-      features: ['Camel-shaped stand keeps the coasters together', 'Hand-painted patterns on the stand and coasters', 'Coasters in different colours', 'Protects tables from cups and glasses'],
+      features: ['4 coasters and 1 camel-shaped stand in each set', 'Hand-painted patterns on the stand and coasters', 'Coasters in different colours', 'Protects tables from cups and glasses'],
       photos: ['camel-Tea-coaster-4', 'camel-Tea-coaster-1', 'camel-Tea-coaster-5', 'camel-Tea-coaster-3']
     }
   ]

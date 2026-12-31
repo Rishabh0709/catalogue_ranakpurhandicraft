@@ -25,7 +25,7 @@ window.CATALOGUE_CATEGORIES = [
     intro: 'Carved and hand-painted wooden décor, furniture, storage and pooja pieces.',
     storeCategories: ['Wooden Handicrafts'],
     nameWords: ['wooden'],
-    add: ['peacock-design-deity-sinhasan'],
+    add: ['peacock-design-deity-sinhasan', 'elephant-tea-light-holder'],
     remove: []
   },
   {
@@ -34,7 +34,7 @@ window.CATALOGUE_CATEGORIES = [
     intro: 'Handcrafted metal wall art, clocks, figurines and everyday pieces.',
     storeCategories: ['Metal Handicrafts'],
     nameWords: ['metal'],
-    add: ['elephant-tea-light-holder'],
+    add: [],
     remove: []
   },
   {

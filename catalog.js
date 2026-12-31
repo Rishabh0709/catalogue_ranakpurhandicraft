@@ -209,7 +209,7 @@ const galleryImages = (product) => {
   if (!images.length && product.image) images.push({ src: product.image, alt: product.name || '' });
   return images.filter((image, index) => images.findIndex((other) => other.src === image.src) === index);
 };
-const materialOf = (product) => product.material || (/wood/i.test(product.name || '') && /metal/i.test(product.name || '') ? 'Wood & metal' : /metal/i.test(product.name || '') ? 'Metal' : /wood/i.test(product.name || '') ? 'Wood' : 'Ask us');
+const materialOf = (product) => product.material || (/wood/i.test(product.name || '') && /metal/i.test(product.name || '') ? 'Wood & metal' : /metal/i.test(product.name || '') ? 'Metal' : /wood/i.test(product.name || '') ? 'Wood' : isMaterial(product, 'Wood') ? 'Wood' : isMaterial(product, 'Metal') ? 'Metal' : 'Ask us');
 const finishOf = (product) => product.finish || product.attributes?.filter((attribute) => /finish|colour|color/i.test(attribute.name)).map((attribute) => attribute.terms?.map((term) => term.name).join(', ')).filter(Boolean).join(', ') || 'Ask us';
 
 const enquiryLink = (name) => `https://wa.me/919166871978?text=${encodeURIComponent(`Hi, please share details for ${name}`)}`;

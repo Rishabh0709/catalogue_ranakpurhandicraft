@@ -280,6 +280,12 @@ function renderTypes(items) {
   const chip = (slug, name, count) => `<button class="type-chip${slug === activeType ? ' is-active' : ''}" type="button" data-type="${slug}" aria-pressed="${slug === activeType}">${escapeHtml(name)} <span>${count}</span></button>`;
   typeChips.hidden = !useful;
   typeChips.innerHTML = useful ? chip('', 'Everything', items.length) + types.map((type) => chip(type.slug, type.name, counts[type.slug])).join('') : '';
+  // On a phone the buttons scroll sideways, so bring the chosen one into sight.
+  const active = typeChips.querySelector('.is-active');
+  if (!active) return;
+  const row = typeChips.getBoundingClientRect();
+  const spot = active.getBoundingClientRect();
+  if (spot.left < row.left || spot.right > row.right) typeChips.scrollLeft += spot.left - row.left - 18;
 }
 typeChips.addEventListener('click', (event) => {
   const button = event.target.closest('[data-type]');

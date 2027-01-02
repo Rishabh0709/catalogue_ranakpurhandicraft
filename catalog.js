@@ -206,6 +206,7 @@ const inCategory = (product, category) => {
   const slug = shopSlug(product);
   if ((category.remove || []).includes(slug)) return false;
   if ((category.add || []).includes(slug)) return true;
+  if (category.notIn && findCategory(category.notIn) && inCategory(product, findCategory(category.notIn))) return false;
   // Products added in custom-products.js can name their categories directly.
   // A category can be written as its menu name or its slug. Accents and "&"/"and" do not matter.
   const plain = (value) => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');

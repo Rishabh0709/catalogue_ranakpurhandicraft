@@ -20,9 +20,11 @@ $position = 0;
 if (isset($pages[$slug])) {
     $category = $pages[$slug] + ['store' => [], 'words' => [], 'add' => [], 'remove' => []];
 }
-foreach ($category ? [] : preg_split('/(?=\bslug:\s*\')/', $js) as $position => $block) {
+$blocks = preg_split('/(?=\bslug:\s*\')/', $js);
+foreach ($category ? [] : $blocks as $position => $block) {
     if ($slug === '' || !preg_match('/^slug:\s*\'' . preg_quote($slug, '/') . '\',\s*name:\s*\'([^\']+)\'/', $block, $m)) continue;
-    $quoted = function ($key) use ($block) {
+    $quoted = function ($key, $from = null) use ($block) {
+        $block = $from ?? $block;
         if (!preg_match('/\b' . $key . ':\s*\[(.*?)\]/s', $block, $list)) return [];
         preg_match_all('/\'([^\']*)\'/', $list[1], $items);
         return $items[1];
@@ -31,8 +33,16 @@ foreach ($category ? [] : preg_split('/(?=\bslug:\s*\')/', $js) as $position => 
     $category = [
         'name' => $m[1], 'intro' => $intro[1] ?? '',
         'store' => $quoted('storeCategories'), 'words' => $quoted('nameWords'),
-        'add' => $quoted('add'), 'remove' => $quoted('remove'),
+        'add' => $quoted('add'), 'remove' => $quoted('remove'), 'notStore' => [], 'notWords' => [],
     ];
+    // notIn: products of that other category are left out.
+    if (preg_match('/\bnotIn:\s*\'([a-z0-9-]+)\'/', $block, $not)) {
+        foreach ($blocks as $other) {
+            if (strpos($other, "slug: '" . $not[1] . "'") !== 0) continue;
+            $category['notStore'] = $quoted('storeCategories', $other);
+            $category['notWords'] = $quoted('nameWords', $other);
+        }
+    }
     break;
 }
 
@@ -57,6 +67,12 @@ foreach (is_array($products) ? $products : [] as $product) {
     $match = isset($pages[$slug]) || in_array($id, $category['add'], true) || array_intersect($names, $category['store']);
     foreach ($category['words'] as $word) {
         if (stripos($product['name'] ?? '', $word) !== false) $match = true;
+    }
+    if (!in_array($id, $category['add'], true)) {
+        if (array_intersect($names, $category['notStore'] ?? [])) $match = false;
+        foreach ($category['notWords'] ?? [] as $word) {
+            if (stripos($product['name'] ?? '', $word) !== false) $match = false;
+        }
     }
     if ($match) $images[] = $src;
 }

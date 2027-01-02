@@ -17,6 +17,8 @@
     nameWords  Also include any product whose name contains one of these words.
     add        Product links to add by hand (last part of the product's web address).
     remove     Product links to leave out, even if a rule above matches.
+    notIn      Optional. Another category's slug: leave out everything that is in that one too,
+               unless it is listed under add.
 */
 window.CATALOGUE_CATEGORIES = [
   {
@@ -72,6 +74,16 @@ window.CATALOGUE_CATEGORIES = [
     nameWords: ['wall frame', 'wall art', 'stool', 'clock', 'key holder', 'coaster', 'tissue box'],
     add: ['wooden-tray-set-set-of-3', 'wooden-horse-showpiece-set-set-of-2', 'wooden-horse-face-showpiece', 'wooden-elephant-with-hanging-bells', 'wooden-flamingo-figurine-set-set-of-2', 'metal-flamingo-figurine-set-set-of-2', 'rajasthani-musician-figurine-set-set-of-3', 'metal-peacock-musician-figurine-set-set-of-2'],
     remove: ['divine-metal-t-light-set-krishna-ganesha']
+  },
+  {
+    slug: 'animals-birds', name: 'Animals & Birds', inBar: false,
+    cover: '2025/10/wooden-painting-elephant-stool-2-scaled.jpg',
+    intro: 'Elephants, peacocks, horses, camels and more, as clocks, stools, wall art, showpieces and everyday pieces.',
+    storeCategories: [],
+    nameWords: ['elephant', 'peacock', 'horse', 'camel', 'flamingo', 'deer', 'cow ', 'cow-', 'bullock', 'ram head', 'bird', 'parrot', 'crane', 'duck', 'owl pair', 'cat trio', 'butterfly', 'tiger'],
+    add: ['peacock-design-wooden-t-light-holder-red-blue', 'metal-peacock-tea-light-holder'],
+    remove: ['rh-1101', 'rh-1208', 'rh-1209'], // musicians in peacock skirts; cows painted with deities
+    notIn: 'pooja-devotional'
   },
   {
     slug: 'pooja-devotional', name: 'Pooja & Devotional', inBar: false,
